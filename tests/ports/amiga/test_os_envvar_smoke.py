@@ -40,9 +40,19 @@ assert os.getenv(NAME) is None
 # getenv default is returned when missing.
 assert os.getenv(NAME, "fallback") == "fallback"
 
-# Non-ASCII / extended bytes round-trip through ENV:.
+# Extended bytes round-trip through ENV: intact.
+os.putenv(NAME, "k=v;\xffend")
+assert os.getenv(NAME) == "k=v;\xffend"
+os.unsetenv(NAME)
+
+# A local var (no GVF_BINARY_VAR) is line-oriented: dos.library's
+# SetVar/GetVar treat an embedded newline as a value terminator rather
+# than storing it literally. Confirmed against real Kickstart (Copperline)
+# and volamos, which agree with each other; only vamos's ENV: stub used to
+# round-trip the full string including the newline, which is what this
+# test asserted before -- that was testing vamos's stub, not AmigaOS.
 os.putenv(NAME, "k=v;\nline2")
-assert os.getenv(NAME) == "k=v;\nline2"
+assert os.getenv(NAME) == "k=v;", os.getenv(NAME)
 os.unsetenv(NAME)
 
 # --- chmod round trip ---------------------------------------------------
