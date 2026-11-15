@@ -12,7 +12,7 @@
 #   AMIGA_DOCKER_IMAGE   override the image tag (default: stefanreinauer/amiga-gcc:latest)
 #
 # Output goes to the standard ports/amiga/build-<variant>/ paths, so
-# ports/amiga/tools/amiga-vamos-run.sh and friends find the binaries unchanged.
+# ports/amiga/tools/amiga-volamos-run.sh and friends find the binaries unchanged.
 #
 # Files created inside the container are owned by the host user (via
 # --user), so no root-owned artifacts end up in the working tree.

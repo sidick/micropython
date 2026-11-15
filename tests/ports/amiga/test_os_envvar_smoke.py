@@ -57,7 +57,7 @@ os.unsetenv(NAME)
 
 # --- chmod round trip ---------------------------------------------------
 
-# Create a scratch file in RAM: (vamos exposes RAM: as a tempdir).
+# Create a scratch file in RAM: (a per-run host temp dir under volamos).
 path = "RAM:phase39_chmod_smoke"
 with open(path, "w") as f:
     f.write("scratch")
@@ -89,7 +89,7 @@ try:
     # positions stay clear. (We deliberately don't assert on the
     # archive / pure / script / hold bits -- those have their own
     # AmigaDOS lifecycle rules: ARCHIVE gets reset on any write to the
-    # file, vamos doesn't honour all of them, etc.)
+    # file, host runtimes don't honour all of them, etc.)
     os.chmod(path, os.FIBF_READ)
     read_only_deny = os.getprotect(path)
     assert read_only_deny & os.FIBF_READ, hex(read_only_deny)

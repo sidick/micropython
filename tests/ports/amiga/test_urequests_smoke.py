@@ -1,10 +1,9 @@
 # urequests (frozen HTTP/HTTPS client) surface smoke test.
 #
 # ports/amiga/modules/urequests.py is a frozen module that talks to
-# bsdsocket / AmiSSL via the socket and ssl modules. Neither library
-# is available under vamos, so the live request() path can't be
-# exercised here -- this test pins what *can* be verified statically:
-# helper functions (_parse_url, _quote, _urlencode), module surface
+# bsdsocket / AmiSSL via the socket and ssl modules. The live request()
+# path needs both, so it can't be exercised here -- this test pins
+# what *can* be verified statically: helper functions (_parse_url, _quote, _urlencode), module surface
 # (Response class, get/head/post/put/delete/patch verbs), and the
 # argument-shape contract.
 
@@ -60,7 +59,7 @@ assert encoded == b"q=hello%20world", encoded
 # --- Response class shape ----------------------------------------------
 
 # Response() requires a connected socket arg; we can't construct one
-# under vamos. Just sanity-check the class exposes the attributes the
+# without a TCP stack. Just sanity-check the class exposes the attributes the
 # callers actually use.
 for attr in ("__init__", "close", "json", "text", "content"):
     assert hasattr(urequests.Response, attr), attr

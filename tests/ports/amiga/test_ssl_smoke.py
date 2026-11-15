@@ -1,11 +1,10 @@
 # ssl module surface smoke test.
 #
 # ports/amiga/modssl.c wraps AmiSSL v5 (the OpenSSL build for AmigaOS).
-# AmiSSL itself isn't shipped with vamos, so the live wrap_socket path
-# is exercised on Amiberry (project memory project_amissl_installed)
-# rather than here -- this test pins what vamos *can* verify: module
-# surface, constants, and the OSError raised when amisslmaster.library
-# isn't around.
+# The live wrap_socket path needs an AmiSSL install and a TCP stack, so
+# it's exercised on Amiberry rather than here -- this test pins what
+# any host can verify: module surface, constants, and the OSError
+# raised when amisslmaster.library isn't around.
 
 import ssl
 
@@ -30,8 +29,8 @@ for name in ("load_verify_locations", "set_default_verify_paths", "wrap_socket",
 
 # --- construction fails cleanly when AmiSSL isn't open ------------------
 
-# SSLContext() opens amisslmaster.library on demand. Under vamos that
-# library isn't present and the constructor raises OSError. On a real
+# SSLContext() opens amisslmaster.library on demand. Where that
+# library isn't installed the constructor raises OSError. On a real
 # Amiga with AmiSSL v5 installed (or Amiberry with the bundled image)
 # it succeeds; both paths are accepted so the test is portable to the
 # live rig too.

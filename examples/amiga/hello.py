@@ -11,5 +11,5 @@ print(platform.platform())
 try:
     print(platform.amiga_info())
 except OSError as e:
-    # graphics.library not available (e.g. vamos).
+    # graphics.library not available on this host.
     print("(no amiga_info -- chipset() failed:", e, ")")

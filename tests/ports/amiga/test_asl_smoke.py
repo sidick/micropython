@@ -1,7 +1,7 @@
 # Phase 31 wiring smoke test -- exercises argument validation and the
 # C-to-Python plumbing for the `_asl` module + its `amiga.asl` facade.
-# Runs under vamos with no GUI; vamos has no usable asl.library stub so
-# the actual file-pick path can't be tested here. Use Amiberry
+# Runs headless, where asl.library can't open a requester, so the
+# actual file-pick path can't be tested here. Use Amiberry
 # (interactive) for end-to-end visual confirmation.
 
 import _asl

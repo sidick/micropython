@@ -18,7 +18,7 @@ v37+, gadtools.library v37+):
     >>> gadtools_demo.main()
 
 It needs a genuine Workbench screen, so it won't do anything useful under
-vamos -- launch it under Amiberry / on real hardware.
+a headless host runtime -- launch it under Amiberry / on real hardware.
 """
 
 import amiga

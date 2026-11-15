@@ -1,8 +1,8 @@
 # Phase 36 wiring smoke -- exercises the `_catalog` module and the
-# `amiga.catalog` facade alias. Runs under vamos and on real hardware.
-# Vamos has no real locale.library that can find catalog files, so
-# the open() round-trip block soft-passes there; Amiberry covers it
-# end-to-end against Sys/monitors.catalog.
+# `amiga.catalog` facade alias. Runs under volamos and on real hardware.
+# Where locale.library can't find Sys/monitors.catalog (a host runtime
+# without a Locale: tree), the open() round-trip block soft-passes;
+# Amiberry covers it end-to-end.
 
 import _catalog
 import amiga

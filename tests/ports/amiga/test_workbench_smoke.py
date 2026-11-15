@@ -9,7 +9,7 @@
 #   _amiga.wb_selected_files()       -> tuple of full path strings
 #   _amiga.tooltype(name)            -> str or None
 #
-# vamos always invokes us via the Shell, so launched_from_workbench()
+# A host runtime always invokes us via the Shell, so launched_from_workbench()
 # is False and the other two return empty / None. The live "actually
 # launched from Workbench with selected icons" path is exercised on
 # Amiberry; here we just pin the contract.
@@ -26,7 +26,7 @@ assert hasattr(_amiga, "tooltype")
 
 flag = _amiga.launched_from_workbench()
 assert isinstance(flag, bool), type(flag)
-# Under vamos it's always False (no WBenchMsg). On a real Workbench
+# From the Shell it's always False (no WBenchMsg). On a real Workbench
 # launch it would be True. Both are acceptable -- the contract is just
 # "is a real bool".
 

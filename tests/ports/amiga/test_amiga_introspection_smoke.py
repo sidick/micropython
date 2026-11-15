@@ -4,11 +4,10 @@
 # that the platform module and assorted helper code rely on:
 #   os_version, heap_info, exists, volumes, assigns, disk_info,
 #   match, imatch.
-# vamos returns stub names ("DosListName:") for volumes() / assigns()
-# entries and crashes inside dos.library Info() if we actually ask for
-# disk_info() on a real volume, so the test pins the shape (right
-# types, sensible values) without depending on the values themselves
-# being meaningful under vamos.
+# The DOS list and Info() results depend entirely on what the host has
+# mounted (a host runtime may report no assigns at all, or synthetic
+# disk sizes), so the test pins the shape (right types, sensible
+# values) without depending on the values themselves.
 
 import _amiga
 
@@ -45,7 +44,7 @@ assert _amiga.exists("") is False or _amiga.exists("") is True  # either is acce
 vols = _amiga.volumes()
 assert isinstance(vols, list), type(vols)
 # At least one volume is always mounted (RAM: on any live machine,
-# whatever vamos hands us under the emulator).
+# whatever volumes a host runtime was started with).
 assert len(vols) >= 1
 for v in vols:
     assert isinstance(v, str), v
@@ -60,9 +59,9 @@ for k, v in asg.items():
 
 # --- disk_info error path -----------------------------------------------
 
-# A nonexistent volume name must raise OSError. The success path drives
-# dos.library's Info() packet which vamos doesn't implement cleanly, so
-# we leave that to Amiberry / real-hardware testing.
+# A nonexistent volume name must raise OSError. The success path's
+# numbers only mean anything against a real filesystem's Info() packet,
+# so we leave that to Amiberry / real-hardware testing.
 try:
     _amiga.disk_info("DefinitelyNotAVolume:")
     assert False, "expected OSError"

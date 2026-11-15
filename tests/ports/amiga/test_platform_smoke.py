@@ -1,6 +1,6 @@
 # Phase 33 wiring smoke -- frozen platform.py + underlying amiga.*
-# accessors. Runs under vamos with no graphics.library, so chipset()
-# may fail with OSError; we trap and skip that one check.
+# accessors. Where graphics.library isn't available, chipset() may
+# fail with OSError; we trap and skip that one check.
 
 import platform
 import amiga
@@ -39,8 +39,8 @@ assert isinstance(platform.chipmem(), int)
 assert isinstance(platform.fastmem(), int)
 assert isinstance(platform.fpu(), str)
 
-# amiga_info() needs chipset() which needs graphics.library; skip on
-# vamos. On Amiberry it returns the formatted single-line summary.
+# amiga_info() needs chipset() which needs graphics.library; skip if
+# it's missing. Otherwise it returns the formatted single-line summary.
 try:
     info = platform.amiga_info()
     assert isinstance(info, str)
@@ -48,6 +48,6 @@ try:
         assert token in info, (token, info)
     print("info=", info)
 except OSError:
-    print("amiga_info skipped (no graphics.library under vamos)")
+    print("amiga_info skipped (no graphics.library)")
 
 print("OK")

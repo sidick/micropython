@@ -11,7 +11,8 @@ it on the target):
     1> micropython examples/amiga/hello.py
 
 The Intuition / ASL / icon-write examples are best run on a real
-Amiga or Amiberry; vamos has no UI and partial library coverage.
+Amiga or Amiberry; a headless host runtime such as volamos has no
+screen to open them on.
 The Shell-only examples (volume listing, platform info, ARexx)
 work fine on either.
 
@@ -30,7 +31,7 @@ work fine on either.
 | `gadtools_demo.py` | Live GadTools gadget gallery on the Workbench screen via `amiga.Library` + `amiga.taglist`. |
 
 Most examples gracefully handle the "feature missing on this host"
-case (no ARexx daemon, no graphics.library under vamos, etc.) by
+case (no ARexx daemon, no graphics.library on this host, etc.) by
 catching `OSError` and printing a short note.
 
 Adding your own `.fd` files for `amiga.Library`

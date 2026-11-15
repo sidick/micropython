@@ -1,8 +1,8 @@
 # ASL file requester via amiga.asl.
 #
 # Opens the standard AmigaOS file picker and prints the user's
-# selection. Real Amiga / Amiberry only; vamos has no asl.library
-# implementation.
+# selection. Real Amiga / Amiberry only; it needs a screen for the
+# requester to open on.
 
 from amiga import asl
 

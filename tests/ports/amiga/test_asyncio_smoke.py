@@ -11,9 +11,9 @@ import asyncio
 import time
 
 # The asyncio loop is timer-driven (time.ticks_ms via timer.device ReadEClock).
-# vamos doesn't emulate timer.device, so ticks are static and the loop would
-# spin forever waiting for a sleep that never elapses. Detect that the same
-# way test_time_monotonic_smoke does and soft-pass; the live run is on Amiberry.
+# On a host whose timer.device doesn't advance, ticks are static and the loop
+# would spin forever waiting for a sleep that never elapses. Detect that the
+# same way test_time_monotonic_smoke does and soft-pass.
 _samples = [time.ticks_us() for _ in range(2000)]
 if _samples[0] == _samples[-1]:
     print("OK")

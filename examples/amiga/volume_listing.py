@@ -1,6 +1,6 @@
 # Volume / assign introspection + pattern matching + tree walk.
 #
-# Shell-only; runs fine under both vamos and Amiberry. Useful when
+# Shell-only; runs fine under both volamos and Amiberry. Useful when
 # you need to know "what's mounted right now" without parsing
 # `info` output.
 

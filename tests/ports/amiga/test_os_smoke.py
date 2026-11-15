@@ -1,5 +1,5 @@
 # Phase 34 wiring smoke -- exercises the frozen os.py / _ospath.py
-# extensions. Runs under vamos and on real hardware.
+# extensions. Runs under volamos and on real hardware.
 
 import os
 
@@ -87,7 +87,7 @@ assert isinstance(result, str) and len(result) > 0
 assert _ospath.abspath("Work:foo") == "Work:foo"
 
 # ---------- _ospath.exists / isfile / isdir ----------
-# mp: itself (the vamos-mounted tests dir) should exist and be a dir.
+# mp: itself (the tests dir the run wrapper mounts) should exist and be a dir.
 assert _ospath.exists("mp:")
 assert _ospath.isdir("mp:")
 assert not _ospath.isfile("mp:")
@@ -98,7 +98,8 @@ assert not _ospath.isfile("RAM:nonexistent_phase34")
 assert not _ospath.isdir("RAM:nonexistent_phase34")
 
 # ---------- os.getprotect ----------
-# Lookup on the tests dir itself; on vamos this returns 0 (allow all).
+# Lookup on the tests dir itself; a host-mounted dir may return 0
+# (allow all).
 try:
     mask = os.getprotect("mp:")
     assert isinstance(mask, int), mask
@@ -115,7 +116,7 @@ else:
     raise AssertionError("expected OSError for missing path")
 
 # ---------- os.makedirs / os.walk on RAM: ----------
-# Vamos's RAM: -> host T: dir; make sure we can create + walk.
+# RAM: may be a host temp dir; make sure we can create + walk.
 try:
     os.makedirs("RAM:phase34/a/b/c")
 except OSError as e:

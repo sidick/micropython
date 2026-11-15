@@ -1,7 +1,8 @@
 # _amiga.execute surface smoke test.
 #
 # `_amiga.execute(command)` wraps dos.library's SystemTagList(). Under
-# vamos there's no real Shell to spawn binaries into, so the actual
+# a headless host runtime (volamos) there's no real Shell or C: commands
+# to spawn, so the actual
 # binary launch fails with "failed loading binary" (return code -1
 # for non-empty commands; 10 / ERROR for empty input). This test pins
 # the surface and the contract that the return value is always an
@@ -19,7 +20,8 @@ assert hasattr(_amiga, "execute")
 rc = _amiga.execute("")
 assert isinstance(rc, int), type(rc)
 
-# Bogus command name. On vamos the binary load fails and returns -1.
+# Bogus command name. On a host runtime the binary load fails and
+# returns -1.
 # On a live Amiga with no such command in the search path, AmigaDOS
 # returns 10 (ERROR) instead. Accept either.
 rc = _amiga.execute("definitely_no_such_command_amiga_phase39_xyz")

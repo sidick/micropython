@@ -111,7 +111,7 @@ trap 'rm -rf "$WORK"' EXIT
 
 BOOT_COPY="$WORK/boot"
 WORK_VOL="$WORK/work"
-# "mp:" mirrors the vamos/Amiberry convention: an assign over the whole
+# "mp:" mirrors the volamos/Amiberry convention: an assign over the whole
 # tests/ root, with run-tests.py alongside every test directory (some
 # tests check e.g. _amiga.exists("mp:run-tests.py")). The directory
 # amiga-runtests.py actually walks is TEST_DIR nested under that root,
@@ -131,10 +131,11 @@ cp -a "$HOST_TEST_DIR/." "$MP_ROOT/$TEST_DIR/"
 # amiga_serial.py is the host<->guest TCP-serial bridge script, not a test.
 rm -f "$MP_ROOT/$TEST_DIR/amiga_serial.py"
 
-# test_intuition_smoke.py's own header says it only avoids blocking under
-# vamos's no-op EasyRequest stub -- on a real intuition.library (which
-# Copperline, like Amiberry, provides) its final easy_request() call opens
-# a real modal requester and blocks waiting for a click. There's no
+# test_intuition_smoke.py's own header says it only avoids blocking where
+# EasyRequest is a no-op stub (a headless host runtime) -- on a real
+# intuition.library (which Copperline, like Amiberry, provides) its final
+# easy_request() call opens a real modal requester and blocks waiting
+# for a click. There's no
 # headless input available at that point in the run, so it hangs until
 # the budget times out. Verify this one interactively under Amiberry
 # instead; skip it here.

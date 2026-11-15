@@ -1,7 +1,7 @@
 # Phase 35 wiring smoke -- exercises the `_icon` module and the
-# `amiga.icon` facade alias. Runs under vamos and on real hardware.
-# Vamos has working icon.library + dos.library, so the full read /
-# mutate / write / re-read round trip is exercised here.
+# `amiga.icon` facade alias. Runs under volamos and on real hardware.
+# Wherever icon.library and a default project icon are available, the
+# full read / mutate / write / re-read round trip is exercised.
 
 import _icon
 import amiga
@@ -60,7 +60,7 @@ else:
     raise AssertionError("expected TypeError/OSError on non-dict tooltypes")
 
 # ---------- Round trip: new() -> write() -> read() ----------
-# Vamos auto-mounts RAM: so this writes to the host-side T: dir.
+# On a host runtime RAM: is a per-run host temp dir.
 # If GetDefDiskObject fails (no ENV:sys/def_project.info) we skip
 # the round trip and just confirm the surface.
 try:
@@ -73,7 +73,7 @@ try:
         tooltypes={"FOO": "bar", "FLAG": None, "RAW": b"raw bytes"},
     )
 except OSError:
-    print("new() raised OSError -- vamos lacks ENV:sys defaults; skipping round trip")
+    print("new() raised OSError -- no ENV:sys default icons; skipping round trip")
     print("OK")
     raise SystemExit
 
@@ -113,7 +113,7 @@ new.default_tool = "C:Final"
 try:
     _icon.write("RAM:phase35_smoke", new)
 except OSError as e:
-    # Vamos can't always write under RAM: in CI runs; treat as soft pass.
+    # A host runtime can't always write icons under RAM:; treat as soft pass.
     print("write skipped: %s" % e)
     new.close()
     print("OK")

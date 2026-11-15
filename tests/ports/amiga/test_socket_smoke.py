@@ -1,9 +1,9 @@
 # socket module surface smoke test.
 #
 # ports/amiga/modsocket.c wraps bsdsocket.library (AmiTCP, MiamiDx,
-# Roadshow, etc.). Under vamos bsdsocket.library isn't available, so
-# the test can only exercise the static surface and the
-# "library not available" error path. End-to-end socket I/O is left
+# Roadshow, etc.). When bsdsocket.library isn't available (volamos
+# without VOLAMOS_NET=1), the test can only exercise the static surface
+# and the "library not available" error path. End-to-end socket I/O is left
 # to Amiberry / real Amiga with a TCP stack installed -- the
 # accompanying smoke story for that lives in the Amiberry test rig.
 
@@ -68,7 +68,7 @@ for name in (
 # --- construction fails cleanly when bsdsocket isn't open ----------------
 
 # socket.socket() should raise OSError if the bsdsocket.library lookup
-# failed at startup (vamos case). On a real Amiga with AmiTCP/Roadshow
+# failed at startup (no TCP stack). On a real Amiga with AmiTCP/Roadshow
 # this would succeed and return a connected socket object instead;
 # the live path is exercised on Amiberry.
 try:
@@ -77,7 +77,7 @@ try:
     assert isinstance(s, socket.socket)
     s.close()
 except OSError as e:
-    # Expected under vamos. The error message should mention bsdsocket
+    # Expected without a TCP stack. The error message should mention bsdsocket
     # to make the failure cause obvious.
     assert "bsdsocket" in str(e).lower(), e
 

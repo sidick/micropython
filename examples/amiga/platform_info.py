@@ -25,7 +25,7 @@ print("fastmem (KB)  :", amiga.fastmem() // 1024)
 try:
     print("chipset       :", amiga.chipset())
 except OSError as e:
-    # graphics.library not available (vamos).
+    # graphics.library not available on this host.
     print("chipset       : <no graphics.library:", e, ">")
 print()
 print(platform.amiga_info())

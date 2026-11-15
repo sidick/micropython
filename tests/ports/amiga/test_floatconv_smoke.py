@@ -12,11 +12,11 @@
 #   pow(-1, NaN)                           → 1.0         (truth: NaN)
 #   tgamma(-inf)                           → +inf        (truth: domain error)
 #
-# Variant scope: standard only. vamos's 68040 CPU emulation lacks
-# faithful 68881 FPU support (project memory project_amiga_vamos_env),
-# so running this test against the 68020fpu / 68040 binaries on vamos
-# yields spurious failures. The soft-float-only standard variant
-# exercises the entire wrap surface that floatconv.c implements;
+# Variant scope: standard only. The 68020fpu / 68040 binaries do their
+# float maths in FPU instructions rather than through the libgcc / libm
+# wraps, so they take a different code path and the soft-float
+# expectations below don't apply to them. The soft-float-only standard
+# variant exercises the entire wrap surface that floatconv.c implements;
 # FPU-variant correctness lives on Amiberry / real hardware.
 
 import math
@@ -84,9 +84,10 @@ assert abs(math.gamma(0.5) - math.sqrt(math.pi)) < 1e-9
 # --- __fixdfsi: double -> int saturation on NaN/inf -------------------
 
 # hash() on a float goes through bit-level extraction (objfloat.c) that
-# gcc 6.5 lowers to __fixdfsi after optimisation. Without the wrap, the
-# vamos MathIeeeDoubBas.IEEEDPFix raises a Python ValueError and the
-# emulator aborts. Just calling hash(nan) must succeed.
+# gcc 6.5 lowers to __fixdfsi after optimisation. Without the wrap, a NaN
+# reaches MathIeeeDoubBas.IEEEDPFix, which a host runtime's native
+# implementation may reject outright (vamos aborted on it). Just calling
+# hash(nan) must succeed.
 assert isinstance(hash(nan), int)
 assert isinstance(hash(float("inf")), int)
 assert isinstance(hash(neg_inf), int)

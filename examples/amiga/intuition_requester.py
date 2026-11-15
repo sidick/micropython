@@ -1,7 +1,7 @@
 # Modal-requester dialogs via amiga.intuition.
 #
 # Wraps intuition.library's EasyRequestArgs. Best run on a real Amiga
-# or Amiberry; vamos's intuition stub doesn't open a screen.
+# or Amiberry; a headless host runtime has no screen to show it on.
 
 from amiga import intuition
 

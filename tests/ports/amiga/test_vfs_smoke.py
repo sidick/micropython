@@ -3,7 +3,7 @@
 # Exercises file I/O operations that route through the port's
 # dos.library wrapper: open() / read / write / seek / tell / readline /
 # ilistdir / stat / rename / mkdir / rmdir / remove / context manager.
-# Uses RAM: (vamos maps it to a host tempdir; on a real Amiga it's the
+# Uses RAM: (volamos maps it to a host tempdir; on a real Amiga it's the
 # RAM disk) so the test stays self-contained and doesn't disturb
 # anything on disk.
 

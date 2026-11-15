@@ -211,19 +211,25 @@ a `CON:` console that opens automatically.
 Testing
 -------
 
-Two paths are supported:
+Three paths are supported:
 
-- **vamos** (host, headless) — fastest iteration, runs the standard
-  MicroPython test runner against a host-mounted volume. Suitable
-  for the core language and most port-specific smoke tests. See
-  `ports/amiga/tools/amiga-vamos-run.sh`.
+- **volamos** (host, headless) — fastest iteration, runs the standard
+  MicroPython test runner against a host-mounted volume, for every
+  variant (68020, 68020 + FPU, 68040). Suitable for the core language
+  and most port-specific smoke tests. See
+  `ports/amiga/tools/amiga-volamos-run.sh` (and `amiga-volamos-repl.sh`
+  for an interactive REPL); `VOLAMOS_NET=1` enables `bsdsocket.library`.
+- **Copperline** (headless, full Kickstart) — unattended on-device
+  runs of a test directory (default: the port-local smoke tests)
+  against a real AmigaOS install. See
+  `ports/amiga/tools/amiga-copperline-runtests.sh`.
 - **Amiberry** (full Kickstart emulation) — covers anything that
   needs real `intuition.library` UI, real ARexx daemon, TLS
-  against the AmiSSL v5 install, the persistent REPL history
-  file, and the 68881 FPU codegen (vamos has no 68881 emulation).
+  against the AmiSSL v5 install, and the persistent REPL history
+  file.
 
 Port-specific smoke tests live under `tests/ports/amiga/`. The
-full runbook -- vamos exclude list, Amiberry on-device runner,
+full runbook -- run-tests exclude list, Amiberry on-device runner,
 known-good failures, soft-float library bugs -- lives on the
 [Amiga port testing](https://github.com/sidick/micropython/wiki/Amiga-port-testing)
 wiki page.
@@ -252,4 +258,5 @@ Further reading
   (wiki) — implementation log, phase history, design notes for
   each subsystem.
 - [Amiga port testing](https://github.com/sidick/micropython/wiki/Amiga-port-testing)
-  (wiki) — full testing runbook covering vamos, Amiberry, and CI.
+  (wiki) — full testing runbook covering volamos, Copperline, Amiberry,
+  and CI.

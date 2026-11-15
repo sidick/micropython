@@ -4,7 +4,7 @@
 # intuition, asl, icon, catalog, even the ARexx surfaces all build on
 # top of _amiga.lib_open / lib_call / lib_close + the frozen
 # _amiga_fd.LIBRARIES signature table. This test exercises the proxy
-# itself against exec.library, which vamos emulates well enough that
+# itself against exec.library, which every host runtime provides, so
 # the full lookup -> register-marshal -> trampoline path runs end to
 # end without needing real Amiga hardware.
 
@@ -23,20 +23,20 @@ e = amiga.Library("exec.library", 0)
 assert e.base != 0, "exec.library failed to open"
 assert e.name == "exec.library"
 
-# Zero-arg function: ThisTask reads ExecBase->ThisTask, vamos emulates.
+# Zero-arg function: ThisTask reads ExecBase->ThisTask.
 this_task = e.FindTask(0)  # FindTask(NULL) returns the current task
 assert isinstance(this_task, int)
 assert this_task != 0, "FindTask(0) should return non-NULL on a live task"
 
-# One-arg function dispatched via D1: AvailMem(flags). The vamos shim
-# returns a non-zero value for general / fast memory; we only check the
+# One-arg function dispatched via D1: AvailMem(flags). A host runtime
+# may return anything for general / fast memory; we only check the
 # trampoline marshalled the argument through (different `flags` values
 # can return different numbers, and that's all we need to know).
 avail_any = e.AvailMem(0)  # MEMF_ANY
 avail_fast = e.AvailMem(4)  # MEMF_FAST
 assert isinstance(avail_any, int)
 assert isinstance(avail_fast, int)
-# Either both > 0 (real machine / vamos with memory), or both 0 (some
+# Either both > 0 (real machine / host runtime with memory), or both 0 (some
 # emulator stub) -- but never negative (the result is u_int_t cast).
 assert avail_any >= 0 and avail_fast >= 0
 

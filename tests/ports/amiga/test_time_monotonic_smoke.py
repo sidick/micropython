@@ -4,10 +4,10 @@
 # and time.sleep_ms / sleep_us, all backed by timer.device ReadEClock()
 # in ports/amiga/amiga_timer.c.
 #
-# vamos doesn't drive ReadEClock past the initial frequency probe -- the
-# E-Clock counter doesn't advance during execution -- so the "did it
-# really pass N ms?" assertions are gated behind a runtime detection.
-# On Amiberry / real hardware the dynamic checks run.
+# A host runtime may not advance ReadEClock past the initial frequency
+# probe, so the "did it really pass N ms?" assertions are gated behind
+# a runtime detection. Wherever the E-Clock runs (Amiberry, real
+# hardware, volamos) the dynamic checks run.
 
 import time
 
@@ -54,15 +54,15 @@ assert time.ticks_diff(time.ticks_add(base, -250), base) == -250
 
 # --- sleep_ms(0) / sleep_us(0) must return promptly ---------------------
 
-# Even on vamos these calls should return immediately; if they didn't the
-# whole test would hang.
+# Even with a static E-Clock these calls should return immediately; if
+# they didn't the whole test would hang.
 time.sleep_ms(0)
 time.sleep_us(0)
 
 # --- runtime detection: do ticks actually advance? ----------------------
 
 # On Amiberry / real Amiga the E-Clock runs free, so ticks advance even
-# without explicit sleeps. On vamos the E-Clock counter is static, so a
+# without explicit sleeps. Where the E-Clock counter is static, a
 # tight Python loop sees no change. We use the latter to soft-skip the
 # wall-time assertions instead of hard-failing them.
 samples = [time.ticks_us() for _ in range(2000)]

@@ -1,20 +1,20 @@
 # Phase 32 wiring smoke -- arg-shape + module-alias chain for the
 # ARexx polish additions (rexx_exists / rexx_list / RexxClient).
-# Runs under vamos with no real rexxsyslib.library, so we can't open
-# a RexxClient or do an actual send; we just check the surface area
-# the C module exposes and the Python facade wraps.
+# Runs without a live ARexx host (RexxMast / a peer port), so we can't
+# open a RexxClient or do an actual send; we just check the surface
+# area the C module exposes and the Python facade wraps.
 
 import amiga
 import _amiga
 
 # --- Step 1: one-shot helpers ---
 
-# rexx_exists: pure FindPort, no rexxsyslib required. Vamos's port
-# list is empty so any name returns False.
+# rexx_exists: pure FindPort, no rexxsyslib required. A bogus name
+# returns False.
 assert _amiga.rexx_exists("DOES_NOT_EXIST") is False
 
-# rexx_list: walks SysBase->PortList. Vamos exposes no public ports
-# so we get [].
+# rexx_list: walks SysBase->PortList. A host runtime has no public
+# ports so we get [].
 lst = _amiga.rexx_list()
 assert isinstance(lst, list)
 for entry in lst:

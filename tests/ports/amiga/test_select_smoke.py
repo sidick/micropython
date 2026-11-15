@@ -2,10 +2,10 @@
 #
 # extmod/modselect.c drives select.poll()/select.select() by calling each
 # registered object's ioctl(MP_STREAM_POLL). ports/amiga/modsocket.c wires
-# that up via a zero-timeout WaitSelect() on the socket fd. bsdsocket.library
-# isn't available under vamos, so the live poll path is exercised on
-# Amiberry; this test pins the module surface everywhere and the live
-# readiness/NVAL behaviour wherever a TCP stack is present.
+# that up via a zero-timeout WaitSelect() on the socket fd. This test pins
+# the module surface everywhere and the live readiness/NVAL behaviour
+# wherever bsdsocket.library is present (Amiberry, real TCP stack, or
+# volamos with VOLAMOS_NET=1).
 
 import select
 
@@ -27,8 +27,8 @@ for name in ("register", "unregister", "modify", "poll", "ipoll"):
 
 # --- live poll over a socket (Amiberry / real TCP stack) -----------------
 
-# Under vamos socket() raises OSError and we stop here; on a real Amiga the
-# rest exercises the WaitSelect-backed readiness reporting.
+# Without bsdsocket.library socket() raises OSError and we stop here;
+# otherwise the rest exercises the WaitSelect-backed readiness reporting.
 try:
     import socket
 

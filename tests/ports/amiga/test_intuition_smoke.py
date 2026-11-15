@@ -1,7 +1,7 @@
 # Phase 30 wiring smoke test — exercises argument validation and the
 # C-to-Python plumbing for the `_intuition` module + its `amiga.intuition`
-# facade. Runs under vamos with no GUI; vamos has a no-op EasyRequest
-# stub so the actual modal-popup path can't be tested here. Use Amiberry
+# facade. Runs headless, with no screen for EasyRequest to pop up on,
+# so the actual modal-popup path can't be tested here. Use Amiberry
 # (interactive) for end-to-end visual confirmation.
 
 import _intuition

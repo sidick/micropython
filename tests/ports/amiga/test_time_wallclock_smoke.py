@@ -2,10 +2,10 @@
 # time.time_ns(), time.gmtime(), time.localtime(), and time.mktime()
 # against the timer.device GetSysTime() backing.
 #
-# vamos doesn't emulate GetSysTime (returns "default" -- the buffer
-# is left untouched), so the "is it a real recent wall-clock?"
-# assertions are gated behind a runtime detection: if time.time() is
-# below the 2020 floor we assume vamos and only verify the shape /
+# A host runtime may not emulate GetSysTime (leaving the buffer
+# untouched), so the "is it a real recent wall-clock?" assertions are
+# gated behind a runtime detection: if time.time() is below the 2020
+# floor we assume no real clock and only verify the shape /
 # contract surface (gmtime / mktime / time_ns return-type, epoch math)
 # which doesn't depend on the system clock.
 
