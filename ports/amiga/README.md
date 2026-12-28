@@ -245,6 +245,9 @@ Limitations
   wiki page.
 - TLS / SSL requires the AmiSSL v6 install at runtime (AmigaShell
   `Assign AmiSSL: SYS:AmiSSL` is the standard placement).
+- With `ssl.CERT_REQUIRED`, `wrap_socket()` needs `server_hostname`, and
+  the server's certificate must list that name (or IP address) as a
+  subjectAltName. A certificate with only a common name is rejected.
 - The 68000 (with software emulation of multiplication, etc.) is
   not a build target; the port assumes 68020 alignment-safe access
   and at least one MMU-friendly memory window.

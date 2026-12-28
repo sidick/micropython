@@ -451,6 +451,14 @@ static mp_obj_t make_ssl_socket(mp_ssl_context_t *self, mp_obj_t sock,
         hostname = mp_obj_str_get_str(server_hostname);
     }
 
+    // Verifying a certificate means nothing without knowing whose it should
+    // be. Same check and message as extmod/modtls_mbedtls.c.
+    int verify_mode = server_side ? 0 : SSL_CTX_get_verify_mode(self->ctx);
+    bool check_hostname = hostname != NULL && (verify_mode & SSL_VERIFY_PEER);
+    if (hostname == NULL && (verify_mode & SSL_VERIFY_FAIL_IF_NO_PEER_CERT)) {
+        mp_raise_ValueError(MP_ERROR_TEXT("CERT_REQUIRED requires server_hostname"));
+    }
+
     // The object must implement the full stream protocol so the pump can
     // shuttle ciphertext through it.
     mp_get_stream_raise(sock,
@@ -472,6 +480,15 @@ static mp_obj_t make_ssl_socket(mp_ssl_context_t *self, mp_obj_t sock,
         SSL_set_connect_state(ssl);
         if (hostname) {
             SSL_set_tlsext_host_name(ssl, hostname);
+        }
+        // SNI above only tells the server which name we want. This is what
+        // makes the handshake fail if the certificate is for another name.
+        if (check_hostname
+            && SSL_set1_ipaddr(ssl, hostname) != 1
+            && SSL_set1_dnsname(ssl, hostname) != 1) {
+            SSL_free(ssl);
+            BIO_free(net_bio);
+            raise_ssl_error();
         }
     }
 
