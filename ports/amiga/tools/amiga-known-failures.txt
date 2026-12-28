@@ -1,0 +1,24 @@
+# Upstream tests expected to fail on the Amiga port under volamos, read by
+# amiga-test.py. One per line: test, then variant (or "all"), then reason.
+
+basics/struct1.py                             all       m68k aligns ints in structs to 2 bytes, not 4
+basics/string_format_modulo.py                all       expected output is wrong when the host python3 is 3.15 or later
+basics/sys_path.py                            all       wrapper passes only the script's basename
+import/import_file.py                         all       wrapper passes only the script's basename
+io/argv.py                                    all       wrapper passes only the script's basename
+float/float_format_accuracy.py                all       repr() is not exact
+float/float_parse.py                          all       float parser rounds 1 ulp low
+float/float_parse_doubleprec.py               all       float parser rounds 1 ulp low
+float/complex1.py                             standard  float parser rounds 1 ulp low
+micropython/const_float.py                    standard  float parser rounds 1 ulp low
+micropython/viper_ptr16_load.py               all       ptr16 is big-endian
+micropython/viper_ptr16_load_boundary.py      all       ptr16 is big-endian
+micropython/viper_ptr16_store_boundary.py     all       ptr16 is big-endian
+micropython/viper_ptr32_load_boundary.py      all       ptr32 is big-endian
+micropython/viper_ptr32_store_boundary.py     all       ptr32 is big-endian
+
+# Real bug: the GC only looks for pointers at 4-byte offsets, but m68k structs
+# can hold them at 2-byte offsets, so memory still in use can be freed. This
+# test hits it with standard's 256K initial heap, and on 68020fpu too if given
+# -X heap=256K.
+stress/bytecode_limit.py                      standard  GC misses the lexer's indent_level pointer

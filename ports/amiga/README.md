@@ -226,6 +226,14 @@ Three paths are supported:
   against the AmiSSL v6 install, and the persistent REPL history
   file.
 
+To run everything that works under volamos (the upstream suite and the
+port's smoke tests, on both variants, with networking and TLS), use:
+
+    $ ports/amiga/tools/amiga-test.py
+
+It reports only failures that aren't in
+`ports/amiga/tools/amiga-known-failures.txt`.
+
 Port-specific smoke tests live under `tests/ports/amiga/`. The
 full runbook -- run-tests exclude list, Amiberry on-device runner,
 known-good failures, soft-float library bugs -- lives on the
