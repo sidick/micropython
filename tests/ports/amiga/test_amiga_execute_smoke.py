@@ -7,7 +7,7 @@
 # for non-empty commands; 10 / ERROR for empty input). This test pins
 # the surface and the contract that the return value is always an
 # AmigaDOS-style integer return code -- the live "actually ran the
-# command" path lives on Amiberry / real hardware.
+# command" path lives on Copperline / real hardware.
 
 import _amiga
 

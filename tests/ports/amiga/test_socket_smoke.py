@@ -4,8 +4,8 @@
 # Roadshow, etc.). When bsdsocket.library isn't available (volamos
 # without VOLAMOS_NET=1), the test can only exercise the static surface
 # and the "library not available" error path. End-to-end socket I/O is left
-# to Amiberry / real Amiga with a TCP stack installed -- the
-# accompanying smoke story for that lives in the Amiberry test rig.
+# to Copperline / real Amiga with a TCP stack installed -- the
+# accompanying smoke story for that lives in the Copperline test rig.
 
 import socket
 
@@ -70,7 +70,7 @@ for name in (
 # socket.socket() should raise OSError if the bsdsocket.library lookup
 # failed at startup (no TCP stack). On a real Amiga with AmiTCP/Roadshow
 # this would succeed and return a connected socket object instead;
-# the live path is exercised on Amiberry.
+# the live path is exercised on Copperline.
 try:
     s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
     # bsdsocket was available -- nothing to assert beyond shape.

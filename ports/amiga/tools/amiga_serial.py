@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Drive the Amiga port's REPL over its TCP serial console from the host.
 
-The Amiberry "python.uae" config exposes the emulated Amiga's serial port
-as a TCP socket on 127.0.0.1:1234 (override with --host/--port or the
-AMIGA_SERIAL_HOST / AMIGA_SERIAL_PORT environment variables). For the
-console to be live, the Amiga must attach a shell to the serial device on
+The emulator must expose the emulated Amiga's serial port as a TCP socket,
+by default on 127.0.0.1:1234, as Copperline does with "--serial tcp"
+(override with --host/--port or the AMIGA_SERIAL_HOST / AMIGA_SERIAL_PORT
+environment variables). amiga-copperline.py sets all of this up by itself.
+For the console to be live, the Amiga must attach a shell to the serial device on
 boot — `newshell aux:` in S:user-startup does this. After that, connecting
 to the socket lands at an ordinary AmigaDOS shell prompt; running
 `micropython` from there enters the MicroPython REPL.
@@ -304,7 +305,7 @@ class AmigaSerial:
           * host->Amiga is drip-fed one byte at a time (char_delay) because
             the emulated serial line has no flow control and overruns on a
             burst.
-          * Amiga->host has the AUX/Amiberry serial path's redundant CR
+          * Amiga->host has the AUX: serial path's redundant CR
             removed. That path emits every newline as "\\r\\n\\r" (CR LF CR);
             dropping the CR that immediately follows each LF ("\\n\\r" -> "\\n")
             turns it back into a standard "\\r\\n" that pyboard and

@@ -6,7 +6,7 @@
 #
 # A host runtime may not advance ReadEClock past the initial frequency
 # probe, so the "did it really pass N ms?" assertions are gated behind
-# a runtime detection. Wherever the E-Clock runs (Amiberry, real
+# a runtime detection. Wherever the E-Clock runs (Copperline, real
 # hardware, volamos) the dynamic checks run.
 
 import time
@@ -61,7 +61,7 @@ time.sleep_us(0)
 
 # --- runtime detection: do ticks actually advance? ----------------------
 
-# On Amiberry / real Amiga the E-Clock runs free, so ticks advance even
+# On Copperline / real Amiga the E-Clock runs free, so ticks advance even
 # without explicit sleeps. Where the E-Clock counter is static, a
 # tight Python loop sees no change. We use the latter to soft-skip the
 # wall-time assertions instead of hard-failing them.

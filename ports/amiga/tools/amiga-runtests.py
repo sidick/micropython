@@ -1,8 +1,8 @@
 # amiga-runtests.py — on-device MicroPython test runner for AmigaOS.
 #
 # This script is meant to run *on* the Amiga (under the port's own
-# micropython binary), not on the host. Typical invocation from an
-# Amiberry shell, with the repo (containing both `tools/` and
+# micropython binary), not on the host. Typical invocation from a
+# Shell, with the repo (containing both `tools/` and
 # `tests/`) mounted as e.g. `py0:`:
 #
 #     1> Stack 32768

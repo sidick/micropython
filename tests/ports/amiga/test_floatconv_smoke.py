@@ -17,7 +17,7 @@
 # wraps, so it takes a different code path and the soft-float
 # expectations below don't apply to it. The soft-float-only standard
 # variant exercises the entire wrap surface that floatconv.c implements;
-# FPU-variant correctness lives on Amiberry / real hardware.
+# FPU-variant correctness lives on Copperline / real hardware.
 
 import math
 

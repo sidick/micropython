@@ -176,9 +176,8 @@ there's no need for a `Stack 65536` directive before invoking it.
 
 Under emulation, mount the source tree (or a copy of the binary)
 as a hard drive partition in your emulator's configuration. The
-port is regularly tested under Amiberry on macOS and Linux with
-a standard Workbench 3.1 install plus the Roadshow TCP stack
-and AmiSSL.
+port is tested with AmigaOS 3.2 and AmiSSL in the Copperline
+emulator (see [Testing](#testing)).
 
 Running
 -------
@@ -233,13 +232,22 @@ The TLS tests also need AmiSSL, and a volamos newer than 0.28.0:
     $ make -C ports/amiga test \
         AMISSL_RUNTIME=$(ports/amiga/tools/amiga-fetch-amissl-runtime.sh)
 
-Anything that depends on a real Kickstart or Workbench needs a full
-emulator, and your own copy of AmigaOS:
+Anything that depends on a real Kickstart or Workbench can be tested in
+the [Copperline](https://copperline.dev/) emulator, with your own copy of
+AmigaOS 3.1 or later. Give it an installed system, in a directory, and the
+matching ROM:
 
-- **Copperline** (headless) runs a directory of tests unattended. See
-  `ports/amiga/tools/amiga-copperline-runtests.sh`.
-- **Amiberry** covers interactive features, such as requesters, ARexx and
-  the persistent REPL history.
+    $ export AMIGA_COPPERLINE_BOOT_DIR=/path/to/system
+    $ export AMIGA_COPPERLINE_ROM=/path/to/kickstart.rom
+    $ make -C ports/amiga test_copperline
+
+This runs the same tests as `make test_serial`, with no emulator window,
+and takes the same options, including `AMISSL_RUNTIME`.
+
+To try out interactive features, such as requesters, open a Workbench with
+a Shell where `micropython` can be run:
+
+    $ ports/amiga/tools/amiga-copperline.py --window
 
 The [Amiga port testing](https://github.com/sidick/micropython/wiki/Amiga-port-testing)
 wiki page has more detail.
@@ -271,5 +279,5 @@ Further reading
   (wiki) — implementation log, phase history, design notes for
   each subsystem.
 - [Amiga port testing](https://github.com/sidick/micropython/wiki/Amiga-port-testing)
-  (wiki) — full testing runbook covering volamos, Copperline, Amiberry,
-  and CI.
+  (wiki) — full testing runbook covering volamos, Copperline and
+  CI.

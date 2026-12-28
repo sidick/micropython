@@ -4,7 +4,7 @@
 # A host runtime's exec.library Signal/Wait may not deliver signals on
 # the same task -- a self-Signal followed by Wait can return 0 -- so the
 # round-trip "did the bit make it across?" assertion is left to
-# Amiberry / real Amiga. Everything that the
+# Copperline / real Amiga. Everything that the
 # function-shape and the value of the constants can pin lives here.
 
 import _amiga

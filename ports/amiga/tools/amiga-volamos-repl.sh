@@ -12,7 +12,7 @@
 # This wrapper flips the host TTY into raw/no-echo before launching
 # volamos and restores the original mode on exit, regardless of how the
 # REPL was terminated. From the binary's side everything looks the same
-# as a real Amiberry/AmigaOS console.
+# as a real AmigaOS console.
 #
 # Takes the same AMIGA_VARIANT / VOLAMOS / VOLAMOS_NET / VOLAMOS_ARGS
 # environment as amiga-volamos-run.sh.

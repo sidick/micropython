@@ -16,7 +16,7 @@ import time
 t = time.time()
 assert isinstance(t, float), type(t)
 
-# Wall-clock is sane (real Amiga or Amiberry).
+# Wall-clock is sane (real Amiga or Copperline).
 have_wallclock = t > 1577836800.0  # 2020-01-01
 
 # --- time.time_ns() shape ------------------------------------------------

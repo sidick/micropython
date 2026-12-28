@@ -61,7 +61,7 @@ for k, v in asg.items():
 
 # A nonexistent volume name must raise OSError. The success path's
 # numbers only mean anything against a real filesystem's Info() packet,
-# so we leave that to Amiberry / real-hardware testing.
+# so we leave that to Copperline / real-hardware testing.
 try:
     _amiga.disk_info("DefinitelyNotAVolume:")
     assert False, "expected OSError"

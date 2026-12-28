@@ -5,7 +5,7 @@
 # timers off time.ticks_* and idles in mp_event_wait (the
 # MICROPY_INTERNAL_WFE slice sleep). This exercises tasks / sleep / gather /
 # Event / Lock / wait_for -- everything but the select.poll IO path, which
-# needs a live bsdsocket and is covered on Amiberry.
+# needs a live bsdsocket and is covered on Copperline.
 
 import asyncio
 import time

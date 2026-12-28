@@ -1,8 +1,8 @@
 # Phase 31 wiring smoke test -- exercises argument validation and the
 # C-to-Python plumbing for the `_asl` module + its `amiga.asl` facade.
 # Runs headless, where asl.library can't open a requester, so the
-# actual file-pick path can't be tested here. Use Amiberry
-# (interactive) for end-to-end visual confirmation.
+# actual file-pick path can't be tested here. Use
+# "amiga-copperline.py --window" for end-to-end visual confirmation.
 
 import _asl
 import amiga

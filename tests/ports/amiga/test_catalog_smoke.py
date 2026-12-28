@@ -2,7 +2,7 @@
 # `amiga.catalog` facade alias. Runs under volamos and on real hardware.
 # Where locale.library can't find Sys/monitors.catalog (a host runtime
 # without a Locale: tree), the open() round-trip block soft-passes;
-# Amiberry covers it end-to-end.
+# Copperline covers it end-to-end.
 
 import _catalog
 import amiga

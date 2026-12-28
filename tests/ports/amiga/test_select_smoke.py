@@ -4,7 +4,7 @@
 # registered object's ioctl(MP_STREAM_POLL). ports/amiga/modsocket.c wires
 # that up via a zero-timeout WaitSelect() on the socket fd. This test pins
 # the module surface everywhere and the live readiness/NVAL behaviour
-# wherever bsdsocket.library is present (Amiberry, real TCP stack, or
+# wherever bsdsocket.library is present (Copperline, real TCP stack, or
 # volamos with VOLAMOS_NET=1).
 
 import select
@@ -25,7 +25,7 @@ poller = select.poll()
 for name in ("register", "unregister", "modify", "poll", "ipoll"):
     assert hasattr(poller, name), name
 
-# --- live poll over a socket (Amiberry / real TCP stack) -----------------
+# --- live poll over a socket (Copperline / real TCP stack) -----------------
 
 # Without bsdsocket.library socket() raises OSError and we stop here;
 # otherwise the rest exercises the WaitSelect-backed readiness reporting.

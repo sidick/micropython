@@ -107,7 +107,7 @@ LDFLAGS += -Wl,--wrap=pow,--wrap=tgamma
 # AMISSL_SDK_DEV when building natively against a different install.
 MICROPY_PY_AMIGA_SSL ?= 1
 ifneq ($(MAKECMDGOALS),)
-ifeq ($(filter-out test test_serial,$(MAKECMDGOALS)),)
+ifeq ($(filter-out test test_serial test_copperline,$(MAKECMDGOALS)),)
 # These only run a binary that is already built, so they don't need the SDK.
 MICROPY_PY_AMIGA_SSL = 0
 endif
@@ -192,12 +192,15 @@ $(BUILD)/$(PROG): $(OBJ)
 include $(TOP)/py/mkrules.mk
 
 ################################################################################
-# Testing, on the host with volamos (https://github.com/sidick/volamos).
+# Testing, on the host with volamos (https://github.com/sidick/volamos), or on a
+# real Kickstart with Copperline (https://copperline.dev/).
 #
-# Both targets run the binary for VARIANT, which must already have been built
+# The targets run the binary for VARIANT, which must already have been built
 # with tools/amiga-build.sh:
-#   make test         run each test as a script, in parallel
-#   make test_serial  run the tests over the raw REPL, as on real hardware
+#   make test             run each test as a script, in parallel
+#   make test_serial      run the tests over the raw REPL, as on real hardware
+#   make test_copperline  the same, but in Copperline; this needs a copy of
+#                         AmigaOS, see tools/amiga-copperline.py
 #
 # AMISSL_RUNTIME       AmiSSL's files, to include the TLS tests; get them with
 #                      tools/amiga-fetch-amissl-runtime.sh. Needs a volamos
@@ -206,7 +209,7 @@ include $(TOP)/py/mkrules.mk
 #                      for the target, which includes ports/amiga
 # RUN_TESTS_EXTRA      extra arguments for run-tests.py
 
-.PHONY: test test_serial
+.PHONY: test test_serial test_copperline
 
 VOLAMOS_RUN = $(abspath tools/amiga-volamos-run.sh)
 RUN_TESTS_ENV = AMIGA_VARIANT=$(VARIANT) VOLAMOS_NET=1 AMISSL_RUNTIME="$(AMISSL_RUNTIME)"
@@ -240,12 +243,23 @@ test: $(BUILD)/unittest/__init__.py
 # pipe straight away if --timeout is given. The current directory must not be
 # tests/, or "import io" would find tests/io/. The import and io tests are left
 # out because they need their data files on the target.
-test_serial: RUN_TESTS_DIRS ?= .
+test_serial test_copperline: RUN_TESTS_DIRS ?= .
 # sys.atexit() handlers run after the raw REPL has returned the test's output.
-test_serial: RUN_TESTS_SKIP += -e misc/sys_atexit.py
+test_serial test_copperline: RUN_TESTS_SKIP += -e misc/sys_atexit.py
 test_serial: $(BUILD)/unittest/__init__.py
 	cd $(TOP)/tests && $(RUN_TESTS_ENV) AMIGA_CWD=RAM: VOLAMOS_ARGS="$(VOLAMOS_ARGS) --timeout 7200" \
 		./run-tests.py -t "exec:$(VOLAMOS_RUN)" -d $(RUN_TESTS_DIRS) $(RUN_TESTS_SKIP) $(RUN_TESTS_EXTRA)
+
+# The system time only advances every 20 ms on a real Kickstart.
+test_copperline: RUN_TESTS_SKIP += -e extmod/time_time_ns.py
+# Printing to the serial port takes longer than the delays in these tests.
+test_copperline: RUN_TESTS_SKIP += -e 'extmod/asyncio_(gather_notimpl|wait_for).py'
+# Check the setup first, as run-tests.py waits forever if the program can't start.
+COPPERLINE_RUN = $(abspath tools/amiga-copperline.py)
+test_copperline: $(BUILD)/unittest/__init__.py
+	$(RUN_TESTS_ENV) $(COPPERLINE_RUN) --check
+	cd $(TOP)/tests && $(RUN_TESTS_ENV) \
+		./run-tests.py -t "exec:$(COPPERLINE_RUN)" -d $(RUN_TESTS_DIRS) $(RUN_TESTS_SKIP) $(RUN_TESTS_EXTRA)
 
 # Some tests import unittest, which is found here through PROGDIR:.
 $(BUILD)/unittest/__init__.py: $(TOP)/lib/micropython-lib/python-stdlib/unittest/unittest/__init__.py

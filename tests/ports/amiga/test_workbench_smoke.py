@@ -12,7 +12,7 @@
 # A host runtime always invokes us via the Shell, so launched_from_workbench()
 # is False and the other two return empty / None. The live "actually
 # launched from Workbench with selected icons" path is exercised on
-# Amiberry; here we just pin the contract.
+# Copperline; here we just pin the contract.
 
 import _amiga
 

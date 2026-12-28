@@ -335,7 +335,7 @@ static MP_DEFINE_CONST_FUN_OBJ_0(amiga_assigns_obj, amiga_assigns);
 // `path` can be a volume name ("Work:"), an assign ("LIBS:"), or any
 // existing file/dir on the target volume. Auto-requesters are suppressed
 // so an unmounted volume raises OSError instead of popping a system
-// dialog. Results are 64-bit so >4 GB volumes (typical under Amiberry)
+// dialog. Results are 64-bit so >4 GB volumes (typical under emulation)
 // report correctly.
 static mp_obj_t amiga_disk_info(mp_obj_t path_obj) {
     const char *path = mp_obj_str_get_str(path_obj);

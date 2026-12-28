@@ -1,8 +1,8 @@
 # Phase 30 wiring smoke test — exercises argument validation and the
 # C-to-Python plumbing for the `_intuition` module + its `amiga.intuition`
-# facade. Runs headless, with no screen for EasyRequest to pop up on,
-# so the actual modal-popup path can't be tested here. Use Amiberry
-# (interactive) for end-to-end visual confirmation.
+# facade. volamos has no screen for EasyRequest to pop up on. On a real
+# Kickstart the last call does open a requester, which somebody has to
+# answer; amiga-copperline.py does so by itself.
 
 import _intuition
 import amiga

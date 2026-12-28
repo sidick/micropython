@@ -2,7 +2,7 @@
 #
 # ports/amiga/modssl.c wraps AmiSSL v6 (the OpenSSL build for AmigaOS).
 # The live wrap_socket path needs an AmiSSL install and a TCP stack, so
-# it's exercised on Amiberry rather than here -- this test pins what
+# it's exercised on Copperline rather than here -- this test pins what
 # any host can verify: module surface, constants, and the OSError
 # raised when amisslmaster.library isn't around.
 
@@ -31,7 +31,7 @@ for name in ("load_verify_locations", "set_default_verify_paths", "wrap_socket",
 
 # SSLContext() opens amisslmaster.library on demand. Where that
 # library isn't installed the constructor raises OSError. On a real
-# Amiga with AmiSSL v6 installed (or Amiberry with the bundled image)
+# Amiga with AmiSSL v6 installed (or Copperline with AMISSL_RUNTIME set)
 # it succeeds; both paths are accepted so the test is portable to the
 # live rig too.
 try:
