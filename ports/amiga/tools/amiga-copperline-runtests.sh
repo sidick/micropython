@@ -126,11 +126,6 @@ cp "$TESTS_ROOT/run-tests.py" "$MP_ROOT/run-tests.py"
 cp "$TESTS_ROOT/README.md" "$MP_ROOT/README.md"
 cp -a "$HOST_TEST_DIR/." "$MP_ROOT/$TEST_DIR/"
 
-# amiga-runtests.py's directory-walk globs every *.py file, which picks up
-# non-test helpers living alongside tests/ports/amiga's test_*.py files.
-# amiga_serial.py is the host<->guest TCP-serial bridge script, not a test.
-rm -f "$MP_ROOT/$TEST_DIR/amiga_serial.py"
-
 # test_intuition_smoke.py's own header says it only avoids blocking where
 # EasyRequest is a no-op stub (a headless host runtime) -- on a real
 # intuition.library (which Copperline, like Amiberry, provides) its final

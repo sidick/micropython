@@ -61,7 +61,7 @@ try:
         built_in_language="german",
     )
 except OSError:
-    print("Sys/monitors.catalog unavailable -- skipping round trip")
+    # Sys/monitors.catalog isn't available, so skip the round trip.
     print("OK")
     raise SystemExit
 

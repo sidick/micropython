@@ -209,36 +209,40 @@ a `CON:` console that opens automatically.
 Testing
 -------
 
-Three paths are supported:
+The tests run on the host with
+[volamos](https://github.com/sidick/volamos), which runs Amiga programs
+directly, with no Kickstart ROM or AmigaOS files. With `volamos` on the
+`PATH` and the port already built with `amiga-build.sh`:
 
-- **volamos** (host, headless) — fastest iteration, runs the standard
-  MicroPython test runner against a host-mounted volume, for every
-  variant (68020, 68020 + FPU). Suitable for the core language
-  and most port-specific smoke tests. See
-  `ports/amiga/tools/amiga-volamos-run.sh` (and `amiga-volamos-repl.sh`
-  for an interactive REPL); `VOLAMOS_NET=1` enables `bsdsocket.library`.
-- **Copperline** (headless, full Kickstart) — unattended on-device
-  runs of a test directory (default: the port-local smoke tests)
-  against a real AmigaOS install. See
+    $ make -C ports/amiga test
+    $ make -C ports/amiga test VARIANT=68020fpu
+
+This runs the standard MicroPython test suite and the port's own tests in
+`tests/ports/amiga/`, using `tests/run-tests.py`. Tests that are expected
+to fail are excluded in the `Makefile`, with the reasons. Extra arguments
+for `run-tests.py` go in `RUN_TESTS_EXTRA`, and `RUN_TESTS_DIRS` selects
+which directories to run.
+
+`make test_serial` runs the tests over the raw REPL instead, as they would
+run on real hardware over a serial port.
+
+`ports/amiga/tools/amiga-volamos-repl.sh` starts an interactive REPL.
+
+The TLS tests also need AmiSSL, and a volamos newer than 0.28.0:
+
+    $ make -C ports/amiga test \
+        AMISSL_RUNTIME=$(ports/amiga/tools/amiga-fetch-amissl-runtime.sh)
+
+Anything that depends on a real Kickstart or Workbench needs a full
+emulator, and your own copy of AmigaOS:
+
+- **Copperline** (headless) runs a directory of tests unattended. See
   `ports/amiga/tools/amiga-copperline-runtests.sh`.
-- **Amiberry** (full Kickstart emulation) — covers anything that
-  needs real `intuition.library` UI, real ARexx daemon, TLS
-  against the AmiSSL v6 install, and the persistent REPL history
-  file.
+- **Amiberry** covers interactive features, such as requesters, ARexx and
+  the persistent REPL history.
 
-To run everything that works under volamos (the upstream suite and the
-port's smoke tests, on both variants, with networking and TLS), use:
-
-    $ ports/amiga/tools/amiga-test.py
-
-It reports only failures that aren't in
-`ports/amiga/tools/amiga-known-failures.txt`.
-
-Port-specific smoke tests live under `tests/ports/amiga/`. The
-full runbook -- run-tests exclude list, Amiberry on-device runner,
-known-good failures, soft-float library bugs -- lives on the
-[Amiga port testing](https://github.com/sidick/micropython/wiki/Amiga-port-testing)
-wiki page.
+The [Amiga port testing](https://github.com/sidick/micropython/wiki/Amiga-port-testing)
+wiki page has more detail.
 
 Limitations
 -----------

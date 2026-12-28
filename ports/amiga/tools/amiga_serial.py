@@ -26,7 +26,7 @@ Three things make the link quirky and are handled here:
     raised the reliable floor from ~5 ms/byte to ~1 ms; the 2 ms default
     leaves a comfortable margin (the overrun cliff is ~0.5 ms).
 
-Importable API (for tests in this directory):
+Importable API:
 
     from amiga_serial import AmigaSerial
 
@@ -42,11 +42,11 @@ shell, enter_repl, exec) are available if a test needs finer control.
 
 Command-line usage:
 
-    tests/ports/amiga/amiga_serial.py                   # probe: print REPL banner
-    tests/ports/amiga/amiga_serial.py -c "print(2 + 2)" # run one statement, print output
-    tests/ports/amiga/amiga_serial.py -f script.py      # run a local .py file in the REPL
-    tests/ports/amiga/amiga_serial.py --shell "version" # run one AmigaDOS shell command
-    tests/ports/amiga/amiga_serial.py --wait            # block until the console is up
+    ports/amiga/tools/amiga_serial.py                   # probe: print REPL banner
+    ports/amiga/tools/amiga_serial.py -c "print(2 + 2)" # run one statement, print output
+    ports/amiga/tools/amiga_serial.py -f script.py      # run a local .py file in the REPL
+    ports/amiga/tools/amiga_serial.py --shell "version" # run one AmigaDOS shell command
+    ports/amiga/tools/amiga_serial.py --wait            # block until the console is up
 """
 
 import argparse

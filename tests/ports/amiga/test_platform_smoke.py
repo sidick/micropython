@@ -46,8 +46,7 @@ try:
     assert isinstance(info, str)
     for token in ("CPU:", "FPU:", "Chipset:", "Kickstart:", "Chip:", "Fast:"):
         assert token in info, (token, info)
-    print("info=", info)
 except OSError:
-    print("amiga_info skipped (no graphics.library)")
+    pass
 
 print("OK")

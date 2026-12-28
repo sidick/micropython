@@ -101,6 +101,12 @@ LDFLAGS += -Wl,--wrap=pow,--wrap=tgamma
 # and bind-mounted into the container at /amissl-cache. Override
 # AMISSL_SDK_DEV when building natively against a different install.
 MICROPY_PY_AMIGA_SSL ?= 1
+ifneq ($(MAKECMDGOALS),)
+ifeq ($(filter-out test test_serial,$(MAKECMDGOALS)),)
+# These only run a binary that is already built, so they don't need the SDK.
+MICROPY_PY_AMIGA_SSL = 0
+endif
+endif
 AMISSL_SDK_DEV ?= /amissl-cache/latest/AmiSSL/Developer
 
 ifeq ($(MICROPY_PY_AMIGA_SSL),1)
@@ -179,3 +185,64 @@ $(BUILD)/$(PROG): $(OBJ)
 	$(Q)$(SIZE) $@
 
 include $(TOP)/py/mkrules.mk
+
+################################################################################
+# Testing, on the host with volamos (https://github.com/sidick/volamos).
+#
+# Both targets run the binary for VARIANT, which must already have been built
+# with tools/amiga-build.sh:
+#   make test         run each test as a script, in parallel
+#   make test_serial  run the tests over the raw REPL, as on real hardware
+#
+# AMISSL_RUNTIME       AmiSSL's files, to include the TLS tests; get them with
+#                      tools/amiga-fetch-amissl-runtime.sh. Needs a volamos
+#                      newer than 0.28.0.
+# RUN_TESTS_DIRS       test directories to run; "." is run-tests.py's default set
+#                      for the target, which includes ports/amiga
+# RUN_TESTS_EXTRA      extra arguments for run-tests.py
+
+.PHONY: test test_serial
+
+VOLAMOS_RUN = $(abspath tools/amiga-volamos-run.sh)
+RUN_TESTS_ENV = AMIGA_VARIANT=$(VARIANT) VOLAMOS_NET=1 AMISSL_RUNTIME="$(AMISSL_RUNTIME)"
+RUN_TESTS_ENV += MICROPY_TEST_TIMEOUT=$(or $(MICROPY_TEST_TIMEOUT),180)
+
+# m68k aligns ints in structs to 2 bytes, not 4.
+RUN_TESTS_SKIP += -e basics/struct1.py
+# repr() is not exact, and the float parser can be 1 ulp low.
+RUN_TESTS_SKIP += -e float/float_format_accuracy.py -e 'float/float_parse(_doubleprec)?.py'
+ifeq ($(VARIANT),standard)
+RUN_TESTS_SKIP += -e float/complex1.py -e micropython/const_float.py
+endif
+# ptr16 and ptr32 are big-endian.
+RUN_TESTS_SKIP += -e 'micropython/viper_ptr(16_load|(16|32)_(load|store)_boundary).py'
+# These compare paths, which the volamos wrapper changes.
+RUN_TESTS_SKIP += -e basics/sys_path.py -e import/import_file.py -e io/argv.py
+# CPython 3.15 changed the behaviour that this test compares against.
+ifeq ($(shell $(or $(MICROPY_CPYTHON3),python3) -c 'import sys; print(sys.version_info >= (3, 15))'),True)
+RUN_TESTS_SKIP += -e basics/string_format_modulo.py
+endif
+ifeq ($(AMISSL_RUNTIME),)
+RUN_TESTS_SKIP += -e extmod/ssl_
+endif
+
+test: RUN_TESTS_DIRS ?= . import io
+test: $(BUILD)/unittest/__init__.py
+	cd $(TOP)/tests && $(RUN_TESTS_ENV) MICROPY_MICROPYTHON=$(VOLAMOS_RUN) \
+		./run-tests.py -d $(RUN_TESTS_DIRS) $(RUN_TESTS_SKIP) $(RUN_TESTS_EXTRA)
+
+# volamos only sends an incomplete line, such as the raw REPL's prompt, to a
+# pipe straight away if --timeout is given. The current directory must not be
+# tests/, or "import io" would find tests/io/. The import and io tests are left
+# out because they need their data files on the target.
+test_serial: RUN_TESTS_DIRS ?= .
+# sys.atexit() handlers run after the raw REPL has returned the test's output.
+test_serial: RUN_TESTS_SKIP += -e misc/sys_atexit.py
+test_serial: $(BUILD)/unittest/__init__.py
+	cd $(TOP)/tests && $(RUN_TESTS_ENV) AMIGA_CWD=RAM: VOLAMOS_ARGS="$(VOLAMOS_ARGS) --timeout 7200" \
+		./run-tests.py -t "exec:$(VOLAMOS_RUN)" -d $(RUN_TESTS_DIRS) $(RUN_TESTS_SKIP) $(RUN_TESTS_EXTRA)
+
+# Some tests import unittest, which is found here through PROGDIR:.
+$(BUILD)/unittest/__init__.py: $(TOP)/lib/micropython-lib/python-stdlib/unittest/unittest/__init__.py
+	$(Q)$(MKDIR) -p $(dir $@)
+	$(Q)$(CP) $< $@

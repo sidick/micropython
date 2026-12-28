@@ -20,13 +20,10 @@ assert hasattr(_amiga, "execute")
 rc = _amiga.execute("")
 assert isinstance(rc, int), type(rc)
 
-# Bogus command name. On a host runtime the binary load fails and
-# returns -1.
-# On a live Amiga with no such command in the search path, AmigaDOS
-# returns 10 (ERROR) instead. Accept either.
-rc = _amiga.execute("definitely_no_such_command_amiga_phase39_xyz")
-assert isinstance(rc, int), type(rc)
-assert rc != 0, "bogus command must not silently report success"
+# A command that fails without printing anything. A real Shell returns 5.
+# volamos has no Shell to run it, and returns -1.
+rc = _amiga.execute("Quit 5")
+assert rc in (5, -1), rc
 
 # --- argument typing ----------------------------------------------------
 

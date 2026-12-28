@@ -58,9 +58,8 @@ key = binascii.a2b_base64(
 
 try:
     ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT).close()
-except OSError as e:
-    print("skipped:", e)
-    print("OK")
+except OSError:
+    print("SKIP")
     raise SystemExit
 
 

@@ -103,9 +103,8 @@ assert not _ospath.isdir("RAM:nonexistent_phase34")
 try:
     mask = os.getprotect("mp:")
     assert isinstance(mask, int), mask
-    print("mp: protection = %d" % mask)
-except OSError as e:
-    print("mp: getprotect:", e)
+except OSError:
+    pass
 
 # Missing path -> OSError, not segfault.
 try:
@@ -119,8 +118,8 @@ else:
 # RAM: may be a host temp dir; make sure we can create + walk.
 try:
     os.makedirs("RAM:phase34/a/b/c")
-except OSError as e:
-    print("makedirs skipped:", e)
+except OSError:
+    pass
 else:
     assert _ospath.isdir("RAM:phase34/a/b/c")
     # exist_ok suppresses the second call's EEXIST.

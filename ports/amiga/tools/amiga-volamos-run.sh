@@ -24,7 +24,10 @@
 #   AMIGA_VARIANT      build to run: standard (default), 68020fpu
 #   VOLAMOS            volamos binary (default: volamos on PATH)
 #   AMIGA_CPU_ARGS     volamos CPU flags, replacing the variant's own
+#   AMIGA_CWD          current directory when not running a test script
 #   VOLAMOS_NET=1      enable bsdsocket.library (real host sockets)
+#   AMISSL_RUNTIME     directory with AmiSSL's Libs/ and Certs/, for TLS
+#                      (see amiga-fetch-amissl-runtime.sh)
 #   VOLAMOS_ARGS       extra volamos flags, word-split (e.g. "--snoop")
 
 set -e
@@ -77,13 +80,13 @@ for arg in "$@"; do
     esac
 done
 
-# Prefer the test-derived cwd; otherwise track whatever cwd
+# Prefer the test-derived cwd, then AMIGA_CWD; otherwise track whatever cwd
 # tests/run-tests.py set on the host before invoking us, so that
 # relative paths inside the test (e.g. open("data/file1")) resolve
 # the same way as on the host.
 if [ -n "$test_cwd" ]; then
     AMIGA_CWD="$test_cwd"
-else
+elif [ -z "${AMIGA_CWD:-}" ]; then
     case "$PWD" in
         "$TESTS_DIR")    AMIGA_CWD="mp:" ;;
         "$TESTS_DIR"/*)  AMIGA_CWD="mp:${PWD#"$TESTS_DIR"/}" ;;
@@ -94,13 +97,18 @@ fi
 net_args=""
 [ "${VOLAMOS_NET:-0}" = "1" ] && net_args="--net"
 
+amissl_args=()
+if [ -n "${AMISSL_RUNTIME:-}" ]; then
+    amissl_args=(-V "amissl_rt:$AMISSL_RUNTIME" -a LIBS:amissl_rt:Libs -a AmiSSL:amissl_rt:)
+fi
+
 # 32 KiB stack matches a typical "Stack 32768" AmigaDOS environment,
 # which is closer to what users run real MicroPython under than
 # volamos's 64 KiB default. 16 MiB of address space is volamos's own
 # default, spelled out so the heap-growth tests see a fixed ceiling.
 # shellcheck disable=SC2086
 exec "$VOLAMOS" ${AMIGA_CPU_ARGS:-$VOLAMOS_CPU_ARGS} --ram 16M --stack 32K $net_args \
-    ${VOLAMOS_ARGS:-} \
+    ${VOLAMOS_ARGS:-} "${amissl_args[@]+"${amissl_args[@]}"}" \
     -V "mp:$TESTS_DIR" \
     --cwd "$AMIGA_CWD" \
     "$MPY_BIN" "${amiga_args[@]}"
