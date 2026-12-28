@@ -4,8 +4,8 @@ MicroPython port to AmigaOS 3.x
 This is a port of MicroPython to AmigaOS 3.x running on Motorola 68k
 processors (68020 and later). It produces a regular AmigaDOS executable
 that runs from the Shell or by double-clicking from the Workbench. The
-port targets Kickstart 3.0+ (V37+) and is built with the bebbo
-m68k-amigaos GCC toolchain.
+port targets Kickstart 3.0+ (V37+) and is built with the
+m68k-amigaos GCC 16.2 toolchain.
 
 Supported features include:
 
@@ -92,11 +92,10 @@ the frozen modules to bytecode:
 This is run from the top-level repository directory. All other
 commands below run from `ports/amiga/`.
 
-The build requires the bebbo `m68k-amigaos-gcc` toolchain
-([https://github.com/bebbo/amiga-gcc](https://github.com/bebbo/amiga-gcc)).
-Follow bebbo's `make all` instructions to install into `/opt/amiga`,
-which is the default `CROSS_COMPILE` prefix used by the port's
-Makefile.
+The build requires the `m68k-amigaos-gcc` toolchain, GCC 16.2
+([https://github.com/AmigaPorts/m68k-amigaos-gcc](https://github.com/AmigaPorts/m68k-amigaos-gcc)).
+`m68k-amigaos-gcc` must be on your `PATH`, or set `CROSS_COMPILE` to its
+full prefix.
 
 To build the default `standard` variant:
 
@@ -108,9 +107,11 @@ are selected with `VARIANT=`:
     $ make VARIANT=68020fpu
     $ make VARIANT=68040
 
-For a reproducible build that mirrors CI exactly, use the
-`ports/amiga/tools/amiga-build.sh` Docker wrapper (runs the same
-`stefanreinauer/amiga-gcc:latest` image CI uses):
+For a build that mirrors CI exactly, use the
+`ports/amiga/tools/amiga-build.sh` Docker wrapper, which is also what CI
+runs. It compiles the port with `amigadev/crosstools:m68k-amigaos`, and
+`mpy-cross` with `ghcr.io/sidick/amiga-dev:2` because the crosstools
+image has no native compiler:
 
     $ ports/amiga/tools/amiga-build.sh                   # all three variants
     $ ports/amiga/tools/amiga-build.sh standard          # just one
@@ -119,7 +120,7 @@ For a reproducible build that mirrors CI exactly, use the
 
 The TLS-enabled variants need the AmiSSL v5 SDK headers, fetched
 automatically by `ports/amiga/tools/amiga-build.sh`. For a manual build outside
-the Docker wrapper, set `AMISSL_SDK` to point at an extracted v5
+the Docker wrapper, set `AMISSL_SDK_DEV` to point at an extracted v5
 SDK (or pass `MICROPY_PY_AMIGA_SSL=0` to disable TLS).
 
 Deploying

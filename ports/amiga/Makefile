@@ -16,9 +16,8 @@ PROG  = micropython
 
 include ../../py/mkenv.mk
 
-# Cross-compile with bebbo GCC (https://franke.ms/git/bebbo/amiga-gcc).
-# The toolchain must be installed with 'make all' or 'make clib2 ndk' —
-# 'make min' alone does not include C library headers and will not compile.
+# Cross-compile with m68k-amigaos GCC 16.2
+# (https://github.com/AmigaPorts/m68k-amigaos-gcc).
 CROSS_COMPILE ?= m68k-amigaos-
 
 # qstr definitions (must come before including py.mk)

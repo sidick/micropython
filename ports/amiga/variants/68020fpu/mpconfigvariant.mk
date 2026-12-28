@@ -7,9 +7,8 @@
 # The libm pow/tgamma wraps in the main Makefile still apply — those are
 # math-library bugs unrelated to FPU codegen.
 #
-# Note: requires the bebbo toolchain to have FPU-multilib variants of
-# libgcc/clib2 built. If linking fails with "cannot find -lgcc" or similar,
-# rebuild bebbo with the FPU multilibs enabled (see bebbo's amiga-gcc docs).
+# Note: requires the toolchain to have the libm020/libm881 multilib
+# (check with m68k-amigaos-gcc -print-multi-lib).
 
 AMIGA_CPU_FLAGS = -m68020 -m68881
 AMIGA_FLOAT_WRAPS =

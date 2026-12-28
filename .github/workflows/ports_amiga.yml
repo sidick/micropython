@@ -11,16 +11,11 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-    container:
-      image: stefanreinauer/amiga-gcc:latest
     steps:
       - name: Checkout
         uses: actions/checkout@v6
         with:
           ref: ${{ inputs.ref }}
-
-      - name: Mark workspace safe for git
-        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
 
       - name: Resolve SHA
         id: sha
@@ -29,12 +24,6 @@ jobs:
       - name: Sanitise ref for artifact name
         id: refname
         run: echo "value=$(echo '${{ inputs.ref }}' | tr '/' '-')" >> "$GITHUB_OUTPUT"
-
-      - name: Ensure toolchain on PATH
-        run: echo "/opt/amiga/bin" >> "$GITHUB_PATH"
-
-      - name: Confirm toolchain
-        run: m68k-amigaos-gcc --version
 
       - name: Cache AmiSSL SDK
         # The fetcher pins the version; key on the version string baked
@@ -45,44 +34,12 @@ jobs:
           path: ~/.cache/amissl-sdk
           key: amissl-sdk-${{ hashFiles('ports/amiga/tools/amiga-fetch-amissl-sdk.sh') }}
 
-      - name: Fetch AmiSSL SDK
-        # Idempotent. Downloads on cache miss, ~0.25 s short-circuit
-        # on cache hit. Must run BEFORE 'make submodules' because the
-        # Makefile's MICROPY_PY_AMIGA_SSL=1 guard fires on every make
-        # invocation, including the submodule sub-target. Default cache
-        # dir is $HOME/.cache/amissl-sdk which matches the actions/cache
-        # path above.
-        #
-        # The Makefile default AMISSL_SDK_DEV points at /amissl-cache,
-        # which is where ports/amiga/tools/amiga-build.sh bind-mounts the host cache
-        # locally. CI doesn't bind-mount, so symlink the host cache into
-        # /amissl-cache so the Makefile's default path resolves.
-        run: |
-          ports/amiga/tools/amiga-fetch-amissl-sdk.sh
-          ln -sfn "$HOME/.cache/amissl-sdk" /amissl-cache
-
-      - name: Init required submodules
-        # The port's manifest.py only freezes ports/amiga/modules, but the
-        # frozen-content build rule unconditionally checks for
-        # lib/micropython-lib/README.md whenever FROZEN_MANIFEST is set.
-        run: make -C ports/amiga submodules
-
-      - name: Build mpy-cross
-        run: make -C mpy-cross -j$(nproc)
-
       - name: Build all variants
-        run: |
-          set -e
-          for v in standard 68020fpu 68040; do
-            echo "::group::Build $v"
-            make -C ports/amiga VARIANT=$v -j$(nproc)
-            echo "::endgroup::"
-          done
-
-      - name: Install lha
-        # `lha` is a virtual package on Ubuntu; `lhasa` is extract-only,
-        # so we install `jlha-utils` for the `jlha` creator.
-        run: apt-get update && apt-get install -y --no-install-recommends jlha-utils
+        # Runs on the runner itself, not in a job container: the wrapper
+        # starts the cross-compiler image for the port and a second image
+        # for mpy-cross, exactly as it does for local builds. It also
+        # fetches the AmiSSL SDK into ~/.cache/amissl-sdk on a cache miss.
+        run: ports/amiga/tools/amiga-build.sh
 
       - name: Stage release tree
         # Assemble a single deployment-ready tree:
@@ -104,17 +61,16 @@ jobs:
           ls -laR release/
 
       - name: Pack LHA
+        # The cross-compiler image ships an lha that can create archives
+        # (Ubuntu's lhasa is extract-only).
         run: |
           set -e
           archive="micropython-amiga-${{ steps.refname.outputs.value }}-${{ steps.sha.outputs.short }}.lha"
-          cd release
-          # `jlha a` adds files (recursive via -r); -q suppresses
-          # progress chatter. Archive lives one level up so its own
-          # path isn't in the file list.
-          jlha -aq ../$archive .
-          cd ..
+          docker run --rm --user "$(id -u):$(id -g)" \
+            -v "$PWD":/workspace -w /workspace/release \
+            amigadev/crosstools:m68k-amigaos \
+            bash -c 'lha aq "../$1" * && lha v "../$1"' _ "$archive"
           ls -la "$archive"
-          jlha -v "$archive"
 
       - name: Upload LHA
         uses: actions/upload-artifact@v7

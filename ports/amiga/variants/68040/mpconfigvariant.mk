@@ -5,8 +5,9 @@
 # directly, so the soft-float helper wraps are unnecessary. The libm
 # pow/tgamma wraps in the main Makefile still apply.
 #
-# Note: also requires bebbo to have a 68040 multilib (or equivalent
-# libgcc/clib2 built for -m68040). Stock bebbo 'make all' includes this.
+# -m68881 is required even though the 68040 has its FPU built in: on
+# m68k-amigaos-gcc, -m68040 alone means soft-float, both in the generated
+# code (calls to __muldf3 etc.) and in the libraries it links.
 
-AMIGA_CPU_FLAGS = -m68040
+AMIGA_CPU_FLAGS = -m68040 -m68881
 AMIGA_FLOAT_WRAPS =

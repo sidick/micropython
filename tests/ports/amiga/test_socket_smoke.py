@@ -19,7 +19,7 @@ for name in ("getaddrinfo", "getfqdn"):
 # Address family constants.
 assert socket.AF_UNSPEC == 0
 assert socket.AF_INET == 2
-assert socket.AF_INET6 == 23
+assert socket.AF_INET6 == 28
 
 # Socket type constants.
 assert socket.SOCK_STREAM == 1

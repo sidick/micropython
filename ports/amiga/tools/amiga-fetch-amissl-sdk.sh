@@ -2,7 +2,7 @@
 # ports/amiga/tools/amiga-fetch-amissl-sdk.sh — fetch + unpack the AmiSSL v5 SDK
 # for use by ports/amiga's TLS support (Phase 28).
 #
-# Designed to run **inside** the bebbo amiga-gcc container, where lha
+# Designed to run **inside** the m68k-amigaos cross-compiler container, where lha
 # and curl are already available. Local container builds invoke this
 # script via ports/amiga/tools/amiga-build.sh (which bind-mounts the cache); the
 # CI workflow invokes it directly in its container step.
