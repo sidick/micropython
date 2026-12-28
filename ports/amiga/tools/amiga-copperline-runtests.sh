@@ -147,7 +147,6 @@ rm -f "$MP_ROOT/$TEST_DIR/test_intuition_smoke.py"
 # from any cwd -- amiga-runtests.py chdir()s into the test directory before
 # spawning each sub-test, well below Work: itself.
 cat > "$BOOT_COPY/S/User-Startup" <<EOF
-Assign Work: WORK:
 Path Work: ADD
 Stack 32768
 Assign mp: Work:mp
