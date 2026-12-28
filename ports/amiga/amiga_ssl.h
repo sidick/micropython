@@ -24,7 +24,7 @@
  * THE SOFTWARE.
  */
 
-// ports/amiga/amiga_ssl.h — AmiSSL v5 lifecycle and shared types.
+// ports/amiga/amiga_ssl.h — AmiSSL v6 lifecycle and shared types.
 //
 // Provide the library-base globals and the
 // open/close hooks called from main.c. Higher-level wrappers (Step 3
@@ -50,8 +50,9 @@ extern struct Library *AmiSSLExtBase;
 
 // Diagnostic: override the AMISSL APIVersion passed to OpenAmiSSLTags.
 // Default (0) uses AMISSL_CURRENT_VERSION baked in from the SDK we
-// built against. Set to e.g. AMISSL_V352 (=41 for SDK 5.27) to force
-// the master library to negotiate a specific older amissl_vXYZ.library.
+// built against. Set to a specific AMISSL_V* value to make the master
+// library negotiate that amissl_vXYx.library instead. Values below
+// AMISSL_V4xx are ignored, as the API is incompatible.
 // Wired up via -X sslver=<N> in main.c, intended for bisecting the
 // Cloudflare TLS 1.3 close.
 extern int amiga_ssl_version_override;

@@ -29,7 +29,7 @@
 # build puts Mach-O there without a stamp, so run
 # 'ports/amiga/tools/amiga-build.sh clean' when switching to or from one.
 #
-# The AmiSSL v5 SDK is fetched into a host-side cache (default
+# The AmiSSL v6 SDK is fetched into a host-side cache (default
 # $HOME/.cache/amissl-sdk, override with AMISSL_CACHE_DIR) on each
 # build. The cache is bind-mounted into the container at
 # /amissl-cache; ports/amiga/tools/amiga-fetch-amissl-sdk.sh runs first thing
@@ -89,9 +89,10 @@ done
 # check_stamp <compiler> <build dir> <make args for clean...>
 stamp_fn='
     set -e
+    sdk=
     git config --global --add safe.directory /workspace
     check_stamp() {
-        toolchain="$(uname -m) $("$1" --version | head -n 1)"; dir=$2; shift 2
+        toolchain="$(uname -m) $("$1" --version | head -n 1) $sdk"; dir=$2; shift 2
         if [ -d "$dir" ] && [ "$(cat "$dir/.toolchain" 2>/dev/null)" != "$toolchain" ]; then
             echo "=== Toolchain changed, cleaning $dir ==="
             make "$@" clean
@@ -107,7 +108,7 @@ run_in_container "$HOST_IMAGE" "$stamp_fn"'
 '
 
 build_script="$stamp_fn"'
-    ports/amiga/tools/amiga-fetch-amissl-sdk.sh >/dev/null
+    sdk=$(ports/amiga/tools/amiga-fetch-amissl-sdk.sh)
     make -C ports/amiga submodules
 '
 for v in "${variants[@]}"; do

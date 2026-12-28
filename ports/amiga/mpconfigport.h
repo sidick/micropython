@@ -213,7 +213,7 @@ void amiga_free_heap(void *p);
 #define MICROPY_PY_AMIGA_SOCKET             (1)
 #endif
 
-// AmiSSL v5 TLS. Defaults to whatever the socket layer is
+// AmiSSL v6 TLS. Defaults to whatever the socket layer is
 // — TLS without sockets is meaningless on this port. Builds without
 // the AmiSSL SDK installed must override this to 0 at make time.
 #ifndef MICROPY_PY_AMIGA_SSL

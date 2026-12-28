@@ -95,7 +95,7 @@ LDFLAGS += $(AMIGA_FLOAT_WRAPS)
 # math-library bugs, not soft-float bugs — applies to all variants.
 LDFLAGS += -Wl,--wrap=pow,--wrap=tgamma
 
-# AmiSSL v5 TLS (Phase 28). Every variant inherits the default and
+# AmiSSL v6 TLS (Phase 28). Every variant inherits the default and
 # links -lamisslstubs. The SDK headers and the libamisslstubs.a archive
 # come from the host cache populated by ports/amiga/tools/amiga-fetch-amissl-sdk.sh
 # and bind-mounted into the container at /amissl-cache. Override

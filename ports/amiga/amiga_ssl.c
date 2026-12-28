@@ -24,7 +24,7 @@
  * THE SOFTWARE.
  */
 
-// AmiSSL v5 lifecycle.
+// AmiSSL v6 lifecycle.
 //
 // Mirrors modsocket.c's amiga_socket_open()/_close() shape. The
 // global library bases live here; the AmiSSL SDK's stub trampolines
@@ -70,11 +70,13 @@ bool amiga_ssl_open(void) {
         return false;
     }
 
-    // OpenAmiSSLTags handles the v5 master indirection: it picks the
+    // OpenAmiSSLTags handles the master indirection: it picks the
     // matching amissl.library version (via AMISSL_CURRENT_VERSION
     // baked into the SDK we built against), opens it, and fills the
     // GetAmiSSLBase / GetAmiSSLExtBase out-params we pass.
-    LONG api_version = amiga_ssl_version_override > 0
+    // AmiSSL v6 reset the library API, so the stubs we link against would
+    // call the wrong functions in anything older: ignore such overrides.
+    LONG api_version = amiga_ssl_version_override >= AMISSL_V4xx
         ? (LONG)amiga_ssl_version_override
         : AMISSL_CURRENT_VERSION;
     LONG rc = OpenAmiSSLTags(

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# ports/amiga/tools/amiga-fetch-amissl-sdk.sh — fetch + unpack the AmiSSL v5 SDK
+# ports/amiga/tools/amiga-fetch-amissl-sdk.sh — fetch + unpack the AmiSSL v6 SDK
 # for use by ports/amiga's TLS support (Phase 28).
 #
 # Designed to run **inside** the m68k-amigaos cross-compiler container, where lha
@@ -17,22 +17,22 @@
 #   ports/amiga/tools/amiga-fetch-amissl-sdk.sh
 #
 # Environment:
-#   AMISSL_VERSION       override the pinned version (default 5.27)
+#   AMISSL_VERSION       override the pinned version (default 6.2)
 #   AMISSL_CACHE_DIR     cache root (default $HOME/.cache/amissl-sdk)
 #
 # Exit codes: 0 ok, 1 download/verify/extract failure, 2 usage.
 
 set -euo pipefail
 
-AMISSL_VERSION="${AMISSL_VERSION:-5.27}"
+AMISSL_VERSION="${AMISSL_VERSION:-6.2}"
 AMISSL_CACHE_DIR="${AMISSL_CACHE_DIR:-$HOME/.cache/amissl-sdk}"
 
 # Pinned SHA-256 for the SDK archive. If AMISSL_VERSION is changed,
 # the corresponding checksum must also be supplied via AMISSL_SHA256
 # (the script refuses to silently fetch an unpinned version).
 case "$AMISSL_VERSION" in
-    5.27) PINNED_SHA256="5003bef8c5930354d16b0ce7196d71b2811891c42fad38a9238c5ce4098ad42a" ;;
-    *)    PINNED_SHA256="${AMISSL_SHA256:-}" ;;
+    6.2) PINNED_SHA256="7aad7bebb642d3b3e7ac3efc845955a7ed4cdce9320429d7620628d56c8ba4cc" ;;
+    *)   PINNED_SHA256="${AMISSL_SHA256:-}" ;;
 esac
 
 if [ -z "$PINNED_SHA256" ]; then

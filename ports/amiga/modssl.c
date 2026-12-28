@@ -26,7 +26,7 @@
 
 // ssl module + SSLContext, built on AmiSSL.
 //
-// Provides the upstream-shaped ssl.SSLContext API on top of AmiSSL v5.
+// Provides the upstream-shaped ssl.SSLContext API on top of AmiSSL v6.
 // Step 3 lands the context object + verify-mode property +
 // load_verify_locations. Step 4 will add SSLContext.wrap_socket and
 // the SSLSocket stream type. No TLS handshake happens here yet.

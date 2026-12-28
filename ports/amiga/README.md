@@ -51,7 +51,7 @@ Supported features include:
   over `bsdsocket` and idling in `mp_event_wait` (no OS threads). Tasks,
   `sleep`, `gather`, `Event`/`Lock`, `wait_for`, and `open_connection`
   (plain TCP and TLS via `ssl=True`) all work.
-- TLS / SSL via AmiSSL v5 (variant-gated; bundled with the standard
+- TLS / SSL via AmiSSL v6 (variant-gated; bundled with the standard
   variant, omitted from the size-optimised variants). Provides the
   upstream `ssl` surface: `ssl.SSLContext`, `ssl.OPENSSL_VERSION`, the
   module-level `ssl.wrap_socket(...)` legacy helper,
@@ -115,7 +115,7 @@ image has no native compiler:
     $ ports/amiga/tools/amiga-build.sh standard          # just one
     $ ports/amiga/tools/amiga-build.sh clean             # clean all build dirs
 
-The TLS-enabled variants need the AmiSSL v5 SDK headers, fetched
+The TLS-enabled variants need the AmiSSL v6 SDK headers, fetched
 automatically by `ports/amiga/tools/amiga-build.sh`. For a manual build outside
 the Docker wrapper, set `AMISSL_SDK_DEV` to point at an extracted v5
 SDK (or pass `MICROPY_PY_AMIGA_SSL=0` to disable TLS).
@@ -223,7 +223,7 @@ Three paths are supported:
   `ports/amiga/tools/amiga-copperline-runtests.sh`.
 - **Amiberry** (full Kickstart emulation) — covers anything that
   needs real `intuition.library` UI, real ARexx daemon, TLS
-  against the AmiSSL v5 install, and the persistent REPL history
+  against the AmiSSL v6 install, and the persistent REPL history
   file.
 
 Port-specific smoke tests live under `tests/ports/amiga/`. The
@@ -243,7 +243,7 @@ Limitations
   See the
   [Amiga port design](https://github.com/sidick/micropython/wiki/Amiga-port-design)
   wiki page.
-- TLS / SSL requires the AmiSSL v5 install at runtime (AmigaShell
+- TLS / SSL requires the AmiSSL v6 install at runtime (AmigaShell
   `Assign AmiSSL: SYS:AmiSSL` is the standard placement).
 - The 68000 (with software emulation of multiplication, etc.) is
   not a build target; the port assumes 68020 alignment-safe access
