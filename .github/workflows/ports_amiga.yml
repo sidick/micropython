@@ -54,7 +54,7 @@ jobs:
           cp ports/amiga/README.md release/
           cp ports/amiga/python_script.info release/icons/
           cp -a examples/amiga/. release/examples/
-          for v in standard 68020fpu 68040; do
+          for v in standard 68020fpu; do
             cp ports/amiga/build-$v/micropython release/micropython.$v
             cp ports/amiga/micropython.info release/micropython.$v.info
           done

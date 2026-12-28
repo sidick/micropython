@@ -30,8 +30,8 @@
 #   AMIGA_COPPERLINE_ROM        Kickstart ROM matching that volume.
 #
 # Optional environment:
-#   AMIGA_VARIANT               standard (default) | 68020fpu | 68040
-#                                (68020fpu and 68040 need Copperline >= 0.20
+#   AMIGA_VARIANT               standard (default) | 68020fpu
+#                                (68020fpu needs Copperline >= 0.20
 #                                for correct memory-source FPU emulation --
 #                                see Copperline#45)
 #   AMIGA_COPPERLINE_PROFILE    machine profile (default: A1200)

@@ -21,8 +21,9 @@
 # and the captured output is just the guest's.
 #
 # Environment:
-#   AMIGA_VARIANT      build to run: standard (default), 68020fpu, 68040
+#   AMIGA_VARIANT      build to run: standard (default), 68020fpu
 #   VOLAMOS            volamos binary (default: volamos on PATH)
+#   AMIGA_CPU_ARGS     volamos CPU flags, replacing the variant's own
 #   VOLAMOS_NET=1      enable bsdsocket.library (real host sockets)
 #   VOLAMOS_ARGS       extra volamos flags, word-split (e.g. "--snoop")
 
@@ -33,17 +34,16 @@ TESTS_DIR="$REPO_ROOT/tests"
 VOLAMOS="${VOLAMOS:-volamos}"
 
 # Variant selection: pick the build and the matching emulated CPU/FPU.
-# The 68040 variant gets --fpsp because the real machine it
-# targets always runs with 68040.library's FPSP installed; without it
-# any FPU instruction the 68040 dropped from silicon would trap.
+# 68020fpu also runs on a 68040. To check that, set
+# AMIGA_CPU_ARGS="--cpu 68040 --fpsp=data", which traps on any FPU
+# instruction the 68040 lacks.
 AMIGA_VARIANT="${AMIGA_VARIANT:-standard}"
 case "$AMIGA_VARIANT" in
     standard)  VOLAMOS_CPU_ARGS="--cpu 68020 --no-fpu" ;;
     68020fpu)  VOLAMOS_CPU_ARGS="--cpu 68020 --fpu" ;;
-    68040)     VOLAMOS_CPU_ARGS="--cpu 68040 --fpsp" ;;
     *)
         echo "amiga-volamos-run.sh: unknown AMIGA_VARIANT='$AMIGA_VARIANT'" >&2
-        echo "  Supported: standard, 68020fpu, 68040" >&2
+        echo "  Supported: standard, 68020fpu" >&2
         exit 2
         ;;
 esac
@@ -99,7 +99,7 @@ net_args=""
 # volamos's 64 KiB default. 16 MiB of address space is volamos's own
 # default, spelled out so the heap-growth tests see a fixed ceiling.
 # shellcheck disable=SC2086
-exec "$VOLAMOS" $VOLAMOS_CPU_ARGS --ram 16M --stack 32K $net_args \
+exec "$VOLAMOS" ${AMIGA_CPU_ARGS:-$VOLAMOS_CPU_ARGS} --ram 16M --stack 32K $net_args \
     ${VOLAMOS_ARGS:-} \
     -V "mp:$TESTS_DIR" \
     --cwd "$AMIGA_CWD" \

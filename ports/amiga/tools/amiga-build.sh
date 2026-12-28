@@ -3,9 +3,8 @@
 # container CI uses, so local and CI binaries are identical.
 #
 # Usage:
-#   ports/amiga/tools/amiga-build.sh                       # build all three variants
+#   ports/amiga/tools/amiga-build.sh                       # build both variants
 #   ports/amiga/tools/amiga-build.sh standard              # build one
-#   ports/amiga/tools/amiga-build.sh standard 68040        # build several
 #   ports/amiga/tools/amiga-build.sh clean                 # clean all variant build dirs
 #
 # Environment:
@@ -46,7 +45,7 @@ HOST_IMAGE="${HOST_DOCKER_IMAGE:-ghcr.io/sidick/amiga-dev:2}"
 REPO_DIR=$(cd "$(dirname "$0")/../../.." && pwd)
 AMISSL_CACHE_DIR="${AMISSL_CACHE_DIR:-$HOME/.cache/amissl-sdk}"
 mkdir -p "$AMISSL_CACHE_DIR"
-ALL_VARIANTS=(standard 68020fpu 68040)
+ALL_VARIANTS=(standard 68020fpu)
 
 # run_in_container <image> <script>
 run_in_container() {

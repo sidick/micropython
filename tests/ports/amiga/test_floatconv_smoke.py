@@ -12,10 +12,10 @@
 #   pow(-1, NaN)                           → 1.0         (truth: NaN)
 #   tgamma(-inf)                           → +inf        (truth: domain error)
 #
-# Variant scope: standard only. The 68020fpu / 68040 binaries do their
+# Variant scope: standard only. The 68020fpu binary does its
 # float maths in FPU instructions rather than through the libgcc / libm
-# wraps, so they take a different code path and the soft-float
-# expectations below don't apply to them. The soft-float-only standard
+# wraps, so it takes a different code path and the soft-float
+# expectations below don't apply to it. The soft-float-only standard
 # variant exercises the entire wrap surface that floatconv.c implements;
 # FPU-variant correctness lives on Amiberry / real hardware.
 

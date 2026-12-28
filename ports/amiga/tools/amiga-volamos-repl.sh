@@ -32,10 +32,9 @@ AMIGA_VARIANT="${AMIGA_VARIANT:-standard}"
 case "$AMIGA_VARIANT" in
     standard)  VOLAMOS_CPU_ARGS="--cpu 68020 --no-fpu" ;;
     68020fpu)  VOLAMOS_CPU_ARGS="--cpu 68020 --fpu" ;;
-    68040)     VOLAMOS_CPU_ARGS="--cpu 68040 --fpsp" ;;
     *)
         echo "amiga-volamos-repl.sh: unknown AMIGA_VARIANT='$AMIGA_VARIANT'" >&2
-        echo "  Supported: standard, 68020fpu, 68040" >&2
+        echo "  Supported: standard, 68020fpu" >&2
         exit 2
         ;;
 esac

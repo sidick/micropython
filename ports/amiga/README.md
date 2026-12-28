@@ -73,13 +73,12 @@ Supported features include:
 - Arbitrary-precision integers (`mpz`) and double-precision floats, so
   integer maths grows past 64 bits like CPython rather than overflowing.
 
-The port produces three build variants:
+The port produces two build variants:
 
 | Variant      | Target               | TLS  | Notes |
 |--------------|----------------------|------|-------|
 | `standard`   | 68020 + soft-float   | yes  | Default. Runs on any 68020+. |
-| `68020fpu`   | 68020 + 68881 FPU    | yes  | Hardware float for accelerator boards with FPU. |
-| `68040`      | 68040 + FPU          | yes  | Tuned for 68040/68060 systems. |
+| `68020fpu`   | 68020+ with FPU      | yes  | Hardware float: 68020/68030 with a 68881/68882, or a 68040. |
 
 Building
 --------
@@ -105,7 +104,6 @@ The binary appears as `build-standard/micropython`. Other variants
 are selected with `VARIANT=`:
 
     $ make VARIANT=68020fpu
-    $ make VARIANT=68040
 
 For a build that mirrors CI exactly, use the
 `ports/amiga/tools/amiga-build.sh` Docker wrapper, which is also what CI
@@ -113,9 +111,8 @@ runs. It compiles the port with `amigadev/crosstools:m68k-amigaos`, and
 `mpy-cross` with `ghcr.io/sidick/amiga-dev:2` because the crosstools
 image has no native compiler:
 
-    $ ports/amiga/tools/amiga-build.sh                   # all three variants
+    $ ports/amiga/tools/amiga-build.sh                   # both variants
     $ ports/amiga/tools/amiga-build.sh standard          # just one
-    $ ports/amiga/tools/amiga-build.sh standard 68040    # several
     $ ports/amiga/tools/amiga-build.sh clean             # clean all build dirs
 
 The TLS-enabled variants need the AmiSSL v5 SDK headers, fetched
@@ -216,7 +213,7 @@ Three paths are supported:
 
 - **volamos** (host, headless) — fastest iteration, runs the standard
   MicroPython test runner against a host-mounted volume, for every
-  variant (68020, 68020 + FPU, 68040). Suitable for the core language
+  variant (68020, 68020 + FPU). Suitable for the core language
   and most port-specific smoke tests. See
   `ports/amiga/tools/amiga-volamos-run.sh` (and `amiga-volamos-repl.sh`
   for an interactive REPL); `VOLAMOS_NET=1` enables `bsdsocket.library`.
