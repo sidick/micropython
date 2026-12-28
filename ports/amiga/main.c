@@ -252,6 +252,81 @@ static BPTR amiga_wb_console = 0;
 static void *gc_stack_top;
 
 #if MICROPY_ENABLE_GC
+// The m68k ABI only aligns pointers to 2 bytes, so a struct can hold one at
+// an offset that isn't a multiple of 4 (mp_lexer_t.indent_level is at 46).
+// py/gc.c only looks at multiples of 4, and would free whatever such a
+// pointer refers to. The code below looks at the offsets in between.
+
+// These match the allocation table layout in py/gc.c.
+#define AMIGA_GC_BLOCKS_PER_ATB (4)
+#define AMIGA_GC_HEAD (1)
+#define AMIGA_GC_TAIL (2)
+#define AMIGA_GC_MARK (3)
+
+static inline unsigned int amiga_gc_kind(const mp_state_mem_area_t *area, size_t block) {
+    return (area->gc_alloc_table_start[block / AMIGA_GC_BLOCKS_PER_ATB]
+        >> (2 * (block % AMIGA_GC_BLOCKS_PER_ATB))) & 3;
+}
+
+// Whether ptr is the start of a heap allocation that hasn't been marked.
+static inline bool amiga_gc_is_unmarked(const void *ptr) {
+    if (((uintptr_t)ptr & (MICROPY_BYTES_PER_GC_BLOCK - 1)) != 0
+        || (byte *)ptr < MP_STATE_MEM(area_pool_min)
+        || (byte *)ptr >= MP_STATE_MEM(area_pool_max)) {
+        return false;
+    }
+    for (const mp_state_mem_area_t *area = &MP_STATE_MEM(area); area != NULL; area = area->next) {
+        if ((byte *)ptr >= area->gc_pool_start && (byte *)ptr < area->gc_pool_end) {
+            return amiga_gc_kind(area, ((byte *)ptr - area->gc_pool_start)
+                / MICROPY_BYTES_PER_GC_BLOCK) == AMIGA_GC_HEAD;
+        }
+    }
+    return false;
+}
+
+// Mark from every 2-byte offset in a range that isn't on the heap.
+static void amiga_gc_collect_range(void *start, void *end) {
+    size_t len = (byte *)end - (byte *)start;
+    gc_collect_root((void **)start, len / sizeof(void *));
+    gc_collect_root((void **)((byte *)start + 2), (len - 2) / sizeof(void *));
+}
+
+// Mark from the in-between offsets of everything marked so far, until that
+// finds nothing new. gc_collect_root() follows the usual offsets itself.
+static void amiga_gc_mark_unaligned(void) {
+    bool again;
+    do {
+        // If py/gc.c ran out of mark stack then some marked allocations
+        // haven't been scanned at all, so scan their usual offsets too.
+        bool overflow = MP_STATE_MEM(gc_stack_overflow);
+        MP_STATE_MEM(gc_stack_overflow) = 0;
+        again = false;
+        for (const mp_state_mem_area_t *area = &MP_STATE_MEM(area); area != NULL; area = area->next) {
+            size_t n_blocks = area->gc_last_used_block + 1;
+            for (size_t block = 0; block < n_blocks;) {
+                if (amiga_gc_kind(area, block) != AMIGA_GC_MARK) {
+                    block++;
+                    continue;
+                }
+                byte *p = area->gc_pool_start + block * MICROPY_BYTES_PER_GC_BLOCK;
+                do {
+                    block++;
+                } while (block < n_blocks && amiga_gc_kind(area, block) == AMIGA_GC_TAIL);
+                byte *end = area->gc_pool_start + block * MICROPY_BYTES_PER_GC_BLOCK;
+                if (overflow) {
+                    gc_collect_root((void **)p, (end - p) / sizeof(void *));
+                }
+                for (p += 2; p < end - 2; p += sizeof(void *)) {
+                    if (amiga_gc_is_unmarked(*(void **)p)) {
+                        gc_collect_root((void **)p, 1);
+                        again = true;
+                    }
+                }
+            }
+        }
+    } while (again || MP_STATE_MEM(gc_stack_overflow));
+}
+
 void gc_collect(void) {
     // Scan from the current SP (approximated by a local variable) up to
     // gc_stack_top (captured at main() entry). On real AmigaOS we could
@@ -260,17 +335,20 @@ void gc_collect(void) {
     // and walk off into unmapped memory. Bounding the scan to main()'s
     // frame and below is sufficient: nothing above main() (C runtime,
     // AmigaOS startup) holds MicroPython object references.
-    void *dummy;
-    if (gc_stack_top == NULL || (char *)&dummy >= (char *)gc_stack_top) {
-        // Defensive: should not happen, but skip the scan rather than
-        // walk an enormous range.
-        gc_collect_start();
-        gc_collect_end();
-        return;
-    }
+    //
+    // The registers our callers may be keeping pointers in go in regs.
+    void *regs[11];
+    __asm__ volatile ("movem.l %%d2-%%d7/%%a2-%%a6,%0" : "=m" (regs));
     gc_collect_start();
-    gc_collect_root(&dummy,
-        ((char *)gc_stack_top - (char *)&dummy) / sizeof(void *));
+    amiga_gc_collect_range(regs, regs + MP_ARRAY_SIZE(regs));
+    amiga_gc_collect_range((byte *)&mp_state_ctx + offsetof(mp_state_ctx_t, thread.dict_locals),
+        (byte *)&mp_state_ctx + offsetof(mp_state_ctx_t, vm.qstr_last_chunk));
+    // Defensive: the stack top should always be set and above us, but skip
+    // the scan rather than walk an enormous range.
+    if (gc_stack_top != NULL && (byte *)regs < (byte *)gc_stack_top) {
+        amiga_gc_collect_range(regs, gc_stack_top);
+    }
+    amiga_gc_mark_unaligned();
     gc_collect_end();
 }
 #endif

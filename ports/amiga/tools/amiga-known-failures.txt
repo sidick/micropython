@@ -16,9 +16,3 @@ micropython/viper_ptr16_load_boundary.py      all       ptr16 is big-endian
 micropython/viper_ptr16_store_boundary.py     all       ptr16 is big-endian
 micropython/viper_ptr32_load_boundary.py      all       ptr32 is big-endian
 micropython/viper_ptr32_store_boundary.py     all       ptr32 is big-endian
-
-# Real bug: the GC only looks for pointers at 4-byte offsets, but m68k structs
-# can hold them at 2-byte offsets, so memory still in use can be freed. This
-# test hits it with standard's 256K initial heap, and on 68020fpu too if given
-# -X heap=256K.
-stress/bytecode_limit.py                      standard  GC misses the lexer's indent_level pointer
