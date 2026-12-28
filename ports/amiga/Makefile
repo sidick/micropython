@@ -168,6 +168,9 @@ OBJ += $(addprefix $(BUILD)/, $(SRC_S:.S=.o))
 # build flags would otherwise reject. Mirrors extmod.mk's per-file rule.
 $(BUILD)/lib/axtls/%.o: CFLAGS += -Wno-all -Wno-unused-parameter -Wno-uninitialized -Wno-sign-compare -Wno-old-style-definition
 
+# Correct the paths of imported files, see amiga_import_path() in vfs_amiga.c.
+$(BUILD)/py/builtinimport.o: CFLAGS += -Dqstr_from_str=amiga_import_qstr_from_str
+
 all: $(BUILD)/$(PROG)
 
 $(BUILD)/$(PROG): $(OBJ)

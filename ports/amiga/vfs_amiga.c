@@ -523,8 +523,32 @@ static MP_DEFINE_CONST_FUN_OBJ_2(vfs_amiga_rmdir_obj, vfs_amiga_rmdir);
 
 // ---------- VFS protocol (import_stat) ----------
 
+// py/builtinimport.c joins sys.path entries and module names with a "/". After
+// a device name, as in "PROGDIR:/mod.py", AmigaDOS takes that to mean the
+// parent directory. Return the path without that "/". Only imports use this:
+// elsewhere, "PROGDIR:/file" is a valid way to name a file in the parent.
+static const char *amiga_import_path(const char *path, vstr_t *vstr) {
+    const char *sep = strstr(path, ":/");
+    if (sep == NULL) {
+        return path;
+    }
+    vstr_init(vstr, strlen(path));
+    vstr_add_strn(vstr, path, sep + 1 - path);
+    vstr_add_str(vstr, sep + 2);
+    return vstr_null_terminated_str(vstr);
+}
+
+// Used by py/builtinimport.c in place of qstr_from_str() to name the file it
+// is about to load, which also becomes the module's __file__ (see Makefile).
+qstr amiga_import_qstr_from_str(const char *path) {
+    vstr_t vstr;
+    return qstr_from_str(amiga_import_path(path, &vstr));
+}
+
 static mp_import_stat_t vfs_amiga_import_stat(void *self_in, const char *path) {
     (void)self_in;
+    vstr_t vstr;
+    path = amiga_import_path(path, &vstr);
     struct Process *me = (struct Process *)FindTask(NULL);
     APTR saved_wp = me->pr_WindowPtr;
     me->pr_WindowPtr = (APTR)-1;
