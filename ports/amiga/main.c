@@ -257,7 +257,7 @@ static void *gc_stack_top;
 // py/gc.c only looks at multiples of 4, and would free whatever such a
 // pointer refers to. The code below looks at the offsets in between.
 
-// These match the allocation table layout in py/gc.c.
+// These match the allocation and scan table layouts in py/gc.c.
 #define AMIGA_GC_BLOCKS_PER_ATB (4)
 #define AMIGA_GC_HEAD (1)
 #define AMIGA_GC_TAIL (2)
@@ -267,6 +267,12 @@ static inline unsigned int amiga_gc_kind(const mp_state_mem_area_t *area, size_t
     return (area->gc_alloc_table_start[block / AMIGA_GC_BLOCKS_PER_ATB]
         >> (2 * (block % AMIGA_GC_BLOCKS_PER_ATB))) & 3;
 }
+
+#if MICROPY_GC_ENABLE_CONTAINS_NO_GC_POINTERS
+static inline bool amiga_gc_may_contain_pointers(const mp_state_mem_area_t *area, size_t head) {
+    return (area->gc_scan_table_start[head / 8] >> (head % 8)) & 1;
+}
+#endif
 
 // Whether ptr is the start of a heap allocation that hasn't been marked.
 static inline bool amiga_gc_is_unmarked(const void *ptr) {
@@ -308,11 +314,17 @@ static void amiga_gc_mark_unaligned(void) {
                     block++;
                     continue;
                 }
-                byte *p = area->gc_pool_start + block * MICROPY_BYTES_PER_GC_BLOCK;
+                const size_t head = block;
+                byte *p = area->gc_pool_start + head * MICROPY_BYTES_PER_GC_BLOCK;
                 do {
                     block++;
                 } while (block < n_blocks && amiga_gc_kind(area, block) == AMIGA_GC_TAIL);
                 byte *end = area->gc_pool_start + block * MICROPY_BYTES_PER_GC_BLOCK;
+                #if MICROPY_GC_ENABLE_CONTAINS_NO_GC_POINTERS
+                if (!amiga_gc_may_contain_pointers(area, head)) {
+                    continue;
+                }
+                #endif
                 if (overflow) {
                     gc_collect_root((void **)p, (end - p) / sizeof(void *));
                 }
@@ -823,13 +835,13 @@ static int amiga_main(int argc_unused, char **argv_unused) {
             if (v != 0) {
                 amiga_heap_max_bytes = v;
             }
-        #if MICROPY_PY_AMIGA_SSL
+            #if MICROPY_PY_AMIGA_SSL
         } else if (strncmp(argv[a + 1], "sslver=", 7) == 0) {
             // Diagnostic: pin OpenAmiSSLTags to a specific APIVersion
             // (one of the AMISSL_V* enum values). 0 / unset = default.
             extern int amiga_ssl_version_override;
             amiga_ssl_version_override = atoi(argv[a + 1] + 7);
-        #endif
+            #endif
         }
     }
     // Workbench tooltypes can also drive heap sizing; this is the only way

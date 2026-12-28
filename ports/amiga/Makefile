@@ -47,6 +47,9 @@ include $(VARIANT_DIR)/mpconfigvariant.mk
 # list and -I include path on it. Must be set before extmod.mk below.
 MICROPY_PY_BTREE = 1
 
+# The cross-compiler image has no native g++ to build py/gccplugin.mk's plugin.
+MICROPY_USE_COMPILER_PLUGIN ?= none
+
 # include py core make definitions
 include $(TOP)/py/py.mk
 include $(TOP)/extmod/extmod.mk
