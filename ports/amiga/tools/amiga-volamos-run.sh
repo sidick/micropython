@@ -33,14 +33,14 @@ TESTS_DIR="$REPO_ROOT/tests"
 VOLAMOS="${VOLAMOS:-volamos}"
 
 # Variant selection: pick the build and the matching emulated CPU/FPU.
-# The 68040 variant gets --fpsp-emulate because the real machine it
+# The 68040 variant gets --fpsp because the real machine it
 # targets always runs with 68040.library's FPSP installed; without it
 # any FPU instruction the 68040 dropped from silicon would trap.
 AMIGA_VARIANT="${AMIGA_VARIANT:-standard}"
 case "$AMIGA_VARIANT" in
     standard)  VOLAMOS_CPU_ARGS="--cpu 68020 --no-fpu" ;;
     68020fpu)  VOLAMOS_CPU_ARGS="--cpu 68020 --fpu" ;;
-    68040)     VOLAMOS_CPU_ARGS="--cpu 68040 --fpsp-emulate" ;;
+    68040)     VOLAMOS_CPU_ARGS="--cpu 68040 --fpsp" ;;
     *)
         echo "amiga-volamos-run.sh: unknown AMIGA_VARIANT='$AMIGA_VARIANT'" >&2
         echo "  Supported: standard, 68020fpu, 68040" >&2
