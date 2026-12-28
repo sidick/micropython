@@ -55,13 +55,8 @@ void amiga_internal_wfe(mp_uint_t timeout_ms) {
     if (timeout_ms == 0) {
         return; // caller only wanted pending events serviced
     }
-    ULONG ticks = (ULONG)(timeout_ms / 20); // dos Delay(): 50 ticks/second
-    if (ticks < 1) {
-        ticks = 1; // ~20 ms minimum slice
-    } else if (ticks > 2) {
-        ticks = 2; // ~40 ms cap
-    }
-    Delay(ticks);
+    // Not dos.library's Delay(), which only counts in 20 ms ticks.
+    mp_hal_delay_ms(MIN(timeout_ms, 40));
     amiga_check_ctrl_c();
 }
 
