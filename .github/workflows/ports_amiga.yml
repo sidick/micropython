@@ -11,6 +11,9 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      VOLAMOS_COMMIT: 6237ebc98eb482296738e1f76ad8350280fa85f0
+      VOLAMOS_RUST: 1.100.1
     steps:
       - name: Checkout
         uses: actions/checkout@v6
@@ -41,22 +44,34 @@ jobs:
         # fetches the AmiSSL SDK into ~/.cache/amissl-sdk on a cache miss.
         run: ports/amiga/tools/amiga-build.sh
 
-      - name: Install volamos
+      - name: Cache volamos
+        id: volamos
+        uses: actions/cache@v5
+        with:
+          path: ~/volamos
+          key: volamos-${{ runner.os }}-${{ runner.arch }}-${{ env.VOLAMOS_COMMIT }}
+
+      - name: Build volamos
         # Runs the Amiga binaries directly on the runner, with no Kickstart
-        # ROM or AmigaOS files. This release can't load AmiSSL, so the TLS
-        # tests are left out.
-        env:
-          VOLAMOS_VERSION: v0.28.0
-          VOLAMOS_SHA256: 4206016ae916fdf1934e4fb2df3f4b1ec1e386c5381bf2984e18a7e9440899e5
+        # ROM or AmigaOS files. Built from source because no release newer
+        # than v0.28.0, the last that can't load AmiSSL, is out yet.
+        if: steps.volamos.outputs.cache-hit != 'true'
         run: |
-          set -e
-          name="volamos-$VOLAMOS_VERSION-x86_64-unknown-linux-musl"
-          curl -fsSL --retry 3 -o volamos.tar.gz \
-            "https://github.com/sidick/volamos/releases/download/$VOLAMOS_VERSION/$name.tar.gz"
-          echo "$VOLAMOS_SHA256  volamos.tar.gz" | sha256sum -c
-          tar xzf volamos.tar.gz -C "$RUNNER_TEMP"
-          rm volamos.tar.gz
-          echo "$RUNNER_TEMP/$name" >> "$GITHUB_PATH"
+          rustup toolchain install "$VOLAMOS_RUST" --profile minimal
+          cargo "+$VOLAMOS_RUST" install --locked --root ~/volamos \
+            --git https://github.com/sidick/volamos --rev "$VOLAMOS_COMMIT" volamos
+
+      - name: Cache AmiSSL runtime
+        uses: actions/cache@v5
+        with:
+          path: ~/.cache/amissl-runtime
+          key: amissl-runtime-${{ hashFiles('ports/amiga/tools/amiga-fetch-amissl-runtime.sh') }}
+
+      - name: Set up the test tools
+        run: |
+          echo "$HOME/volamos/bin" >> "$GITHUB_PATH"
+          runtime=$(ports/amiga/tools/amiga-fetch-amissl-runtime.sh)
+          echo "AMISSL_RUNTIME=$runtime" >> "$GITHUB_ENV"
 
       - name: Test standard
         run: make -C ports/amiga test VARIANT=standard
