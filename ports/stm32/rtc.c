@@ -730,12 +730,10 @@ mp_obj_t pyb_rtc_datetime(size_t n_args, const mp_obj_t *args) {
 }
 MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(pyb_rtc_datetime_obj, 1, 2, pyb_rtc_datetime);
 
-#if defined(STM32F0) || defined(STM32H5) || defined(STM32L0) || defined(STM32U5)
+#if defined(STM32F0) || defined(STM32H5) || defined(STM32L0) || defined(STM32N6) || defined(STM32U5)
 #define RTC_WKUP_IRQn RTC_IRQn
 #elif defined(STM32G0)
 #define RTC_WKUP_IRQn RTC_TAMP_IRQn
-#elif defined(STM32N6)
-#define RTC_WKUP_IRQn RTC_S_IRQn
 #endif
 
 // wakeup(None)
@@ -774,15 +772,10 @@ mp_obj_t pyb_rtc_wakeup(size_t n_args, const mp_obj_t *args) {
                 wucksel -= 1;
             }
             if (div <= 16) {
-                #if defined(STM32L1)
-                if (rtc_use_lse) {
-                    wut = LSE_VALUE / div * ms / 1000;
-                } else {
-                    wut = LSI_VALUE / div * ms / 1000;
-                }
-                #else
-                wut = 32768 / div * ms / 1000;
-                #endif
+                // The prescalers divide the RTC clock down to 1Hz, and are selected for the
+                // clock the RTC actually runs from, so they give its frequency.
+                uint32_t rtc_freq = (RTCHandle.Init.AsynchPrediv + 1) * (RTCHandle.Init.SynchPrediv + 1);
+                wut = rtc_freq / div * ms / 1000;
             } else {
                 // use 1Hz clock
                 wucksel = 4;
@@ -872,7 +865,13 @@ mp_obj_t pyb_rtc_wakeup(size_t n_args, const mp_obj_t *args) {
         EXTI->PR1 = 1 << EXTI_RTC_WAKEUP;
         #elif defined(STM32H7)
         EXTI_D1->PR1 = 1 << EXTI_RTC_WAKEUP;
-        #elif defined(STM32G0) || defined(STM32H5) || defined(STM32N6) || defined(STM32U5)
+        #elif defined(STM32N6)
+        // The wakeup timer keeps running across a reset, so its IRQ may already be pending.
+        // Wait for the flag to clear, which takes a few RTC clock cycles, then clear the IRQ.
+        while (LL_RTC_IsActiveFlag_WUT(RTC)) {
+        }
+        NVIC_ClearPendingIRQ(RTC_WKUP_IRQn);
+        #elif defined(STM32G0) || defined(STM32H5) || defined(STM32U5)
         // Do nothing
         #else
         EXTI->PR = 1 << EXTI_RTC_WAKEUP;
@@ -891,7 +890,7 @@ mp_obj_t pyb_rtc_wakeup(size_t n_args, const mp_obj_t *args) {
         #if defined(STM32G0) || defined(STM32G4) || defined(STM32H5) || defined(STM32L4) || defined(STM32N6) || defined(STM32U5) || defined(STM32WB) || defined(STM32WL)
         EXTI->IMR1 &= ~(1 << EXTI_RTC_WAKEUP);
         #elif defined(STM32H7)
-        EXTI_D1->IMR1 |= 1 << EXTI_RTC_WAKEUP;
+        EXTI_D1->IMR1 &= ~(1 << EXTI_RTC_WAKEUP);
         #else
         EXTI->IMR &= ~(1 << EXTI_RTC_WAKEUP);
         #endif
