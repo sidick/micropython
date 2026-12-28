@@ -54,6 +54,8 @@ MICROPY_USE_COMPILER_PLUGIN ?= none
 include $(TOP)/py/py.mk
 include $(TOP)/extmod/extmod.mk
 
+GIT_SUBMODULES += lib/axtls lib/berkeley-db-1.xx
+
 # Note: bebbo gcc 6.5 ICEs on -malign-int (its global 32-bit alignment
 # flag), so struct alignment for mp_obj_t (which requires 4-byte alignment
 # for the tagged-pointer encoding) is enforced via MICROPY_OBJ_BASE_ALIGNMENT
