@@ -106,9 +106,11 @@ fi
 # which is closer to what users run real MicroPython under than
 # volamos's 64 KiB default. 16 MiB of address space is volamos's own
 # default, spelled out so the heap-growth tests see a fixed ceiling.
+# The REPL history goes in RAM:, as S: is kept between runs.
 # shellcheck disable=SC2086
 exec "$VOLAMOS" ${AMIGA_CPU_ARGS:-$VOLAMOS_CPU_ARGS} --ram 16M --stack 32K $net_args \
     ${VOLAMOS_ARGS:-} "${amissl_args[@]+"${amissl_args[@]}"}" \
     -V "mp:$TESTS_DIR" \
+    --var MICROPYHISTORY=RAM:MicroPython.history \
     --cwd "$AMIGA_CWD" \
     "$MPY_BIN" "${amiga_args[@]}"

@@ -556,6 +556,9 @@ static void amiga_runtime_init(void *initial_ptr, size_t initial_heap) {
     mp_init();
     // mp_init() already initializes sys.path = [""] and sys.argv = [].
 
+    // Forget the history from before a soft reset, which was in the old heap.
+    readline_init0();
+
     // Load persistent REPL history.  Done after mp_init so
     // MP_STATE_PORT(readline_hist) is properly initialised.  Silent
     // no-op on first run (no file yet) or on unreadable history files.
