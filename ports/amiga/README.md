@@ -227,7 +227,7 @@ run on real hardware over a serial port.
 
 `ports/amiga/tools/amiga-volamos-repl.sh` starts an interactive REPL.
 
-The TLS tests also need AmiSSL, and a volamos newer than 0.28.0:
+The TLS tests also need AmiSSL, and volamos 0.29.0 or later:
 
     $ make -C ports/amiga test \
         AMISSL_RUNTIME=$(ports/amiga/tools/amiga-fetch-amissl-runtime.sh)

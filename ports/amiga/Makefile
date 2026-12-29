@@ -203,8 +203,8 @@ include $(TOP)/py/mkrules.mk
 #                         AmigaOS, see tools/amiga-copperline.py
 #
 # AMISSL_RUNTIME       AmiSSL's files, to include the TLS tests; get them with
-#                      tools/amiga-fetch-amissl-runtime.sh. Needs a volamos
-#                      newer than 0.28.0.
+#                      tools/amiga-fetch-amissl-runtime.sh. Needs
+#                      volamos 0.29.0 or later.
 # RUN_TESTS_DIRS       test directories to run; "." is run-tests.py's default set
 #                      for the target, which includes ports/amiga
 # RUN_TESTS_EXTRA      extra arguments for run-tests.py
